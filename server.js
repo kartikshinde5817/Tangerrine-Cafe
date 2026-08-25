@@ -13,13 +13,46 @@ const os = require('os');
 const { CATEGORIES, buildMenu, DEFAULT_SETTINGS } = require('./seed');
 
 const PORT = process.env.PORT || 3000;
-const DATA_FILE = path.join(__dirname, 'data.json');
+/* DATA_DIR points at a mounted disk when this runs on a host; on the cafe
+   laptop it is simply the folder this file sits in. */
+const DATA_FILE = process.env.DATA_FILE ||
+  path.join(process.env.DATA_DIR || __dirname, 'data.json');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
+const DEFAULT_PASSWORDS = { admin: 'admin123', client: 'admin1234' };
 const PASSWORDS = {
-  admin: process.env.ADMIN_PASSWORD || 'admin123',
-  client: process.env.CLIENT_PASSWORD || 'admin1234'
+  admin: process.env.ADMIN_PASSWORD || DEFAULT_PASSWORDS.admin,
+  client: process.env.CLIENT_PASSWORD || DEFAULT_PASSWORDS.client
 };
+
+/* Every one of these is set by the host itself, so their presence means this
+   copy is reachable from the open internet rather than the cafe's Wi-Fi. */
+const HOSTED = !!(process.env.RENDER || process.env.RAILWAY_ENVIRONMENT ||
+                  process.env.FLY_APP_NAME || process.env.PUBLIC_HOST);
+
+/* On the cafe Wi-Fi the printed defaults are a convenience. On a public
+   address they are an unlocked owner screen, so stop before that happens. */
+if (HOSTED) {
+  const weak = Object.keys(DEFAULT_PASSWORDS).filter(r => PASSWORDS[r] === DEFAULT_PASSWORDS[r]);
+  if (weak.length) {
+    const which = { admin: 'ADMIN_PASSWORD   (owner screen)', client: 'CLIENT_PASSWORD  (counter screen)' };
+    console.error(`
+  \x1b[31m✖  Tangerrine will not start on a public address with its
+     default password${weak.length > 1 ? 's' : ''}.\x1b[0m Anyone who found the link could open
+     your owner screen and change your prices.
+
+     Set ${weak.length > 1 ? 'these' : 'this'} on your host, then deploy again:
+
+${weak.map(r => '       ' + which[r]).join('\n')}
+
+     Render:  your service → Environment → Add Environment Variable
+     Railway: your service → Variables → New Variable
+
+     Make them long. You only ever type them once per device.
+`);
+    process.exit(1);
+  }
+}
 
 /* ------------------------------ storage ------------------------------ */
 
@@ -51,6 +84,7 @@ function migrateStatuses() {
 }
 
 function loadDb() {
+  try { fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); } catch (_) {}
   try {
     const raw = fs.readFileSync(DATA_FILE, 'utf8');
     const parsed = JSON.parse(raw);
@@ -708,6 +742,12 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
 
+  // hosts ping this every few seconds to decide whether the app is alive
+  if (pathname === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
+    return res.end('ok');
+  }
+
   if (pathname.startsWith('/api/')) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     return api(req, res, pathname, query).catch(err => {
@@ -729,8 +769,26 @@ function lanAddress() {
 }
 
 server.listen(PORT, () => {
-  const ip = lanAddress();
   const line = '  ' + '\u2500'.repeat(52);
+
+  if (HOSTED) {
+    // never print the passwords here \u2014 host logs are not a private place
+    console.log(`\n  \x1b[32m\u25CF\x1b[0m  Tangerrine is up on port ${PORT}\n${line}`);
+    console.log('  Guests /   \u00B7   Counter /client   \u00B7   Owner /admin');
+    console.log(`  Data file  ${DATA_FILE}`);
+    console.log(`  Table sessions last ${db.settings.sessionMinutes} minutes.`);
+    if (!process.env.DATA_DIR && !process.env.DATA_FILE) {
+      console.log(`${line}`);
+      console.log('  \x1b[33m!\x1b[0m  This copy is saving to the container\u2019s own disk, which your');
+      console.log('     host wipes on every deploy and restart \u2014 orders and menu edits');
+      console.log('     will not survive. Attach a disk and set DATA_DIR to where it');
+      console.log('     is mounted, or download Orders \u2192 CSV before each deploy.');
+    }
+    console.log('');
+    return;
+  }
+
+  const ip = lanAddress();
   console.log(`\n  \x1b[32m\u25CF\x1b[0m  Tangerrine is running\n${line}`);
   console.log(`  Guests (QR)   http://${ip}:${PORT}/`);
   console.log(`  Counter       http://${ip}:${PORT}/client`);
@@ -741,3 +799,19 @@ server.listen(PORT, () => {
   console.log(`  Table sessions last ${db.settings.sessionMinutes} minutes.`);
   console.log(`  Point your QR code at  http://${ip}:${PORT}/\n  Stop the server with Ctrl+C.\n`);
 });
+
+/* A host stops the old copy with SIGTERM the moment a new one is healthy.
+   Writes are debounced by 250ms, so flush before letting the process go or
+   the last order of the deploy is lost. */
+let closing = false;
+function shutdown() {
+  if (closing) return;
+  closing = true;
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  try { fs.writeFileSync(DATA_FILE, JSON.stringify(db, null, 2)); }
+  catch (e) { console.error('Could not write data.json on the way out:', e.message); }
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 4000).unref();
+}
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);

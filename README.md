@@ -96,16 +96,15 @@ The top bar carries a live clock — the time and today's date — on both the
 guest menu and the counter screen.
 
 **While you wait** — beside the cafe photos there's a small games panel with
-Memory (played with your own dish photos), Connect 4 and Tic-tac-toe. Each one
-has a **1 player / 2 players** switch, so two people at the same table can pass
-the phone back and forth instead of playing against the machine. On your own,
-Connect 4 and Tic-tac-toe both play to win. Whoever typed their name on the way
-in is Player 1 by name.
+Dots & Boxes, Snakes & Ladders and Tic-tac-toe. Each has a **1 player /
+2 players** switch, so two people at the same table can pass the phone back and
+forth instead of playing the machine, and a running score across games — whoever
+typed their name on the way in is Player 1 by name. On your own, Dots & Boxes
+and Tic-tac-toe both play to win.
 
 It fills the empty space on a laptop or tablet, and on a phone it stays folded
 into a single line so the menu is still the first thing guests see. Everything
-runs on the guest's own phone — nothing is sent anywhere, and best scores stay
-in that one browser.
+runs on the guest's own phone — nothing is sent anywhere.
 
 **Owner screen** — change a price or switch a dish off the moment you run out
 (the toggle beside each dish); guests see it the next time they open the menu.
@@ -168,23 +167,62 @@ printed one*. That leaves your orders alone.
 
 ## Putting it online
 
-Right now it only works on your cafe's Wi-Fi, which is fine for tables inside
-the cafe. To reach it from anywhere, upload the folder to a Node host
-(Render, Railway and Fly all have free tiers) and set two environment
-variables:
+Out of the box this runs on your cafe's Wi-Fi, which is all you need for tables
+inside the cafe — and it keeps working when the internet goes down. Putting it
+on the web as well gets you a proper `https://` address, so the codes still work
+if someone's phone falls off your Wi-Fi.
+
+It needs a host that runs a **Node process**, because the counter screen holds
+an open connection to get orders the moment they're placed. Render and Railway
+both do; this repo has a config file for each. Static hosts — Netlify, Vercel,
+GitHub Pages — can't run it as it stands.
+
+### Render
+
+1. Push this folder to GitHub.
+2. Render → **New → Blueprint** → pick the repo. It reads `render.yaml`.
+3. Deploy. Two passwords are generated for you — read them from
+   **Dashboard → tangerrine → Environment**.
+
+### Railway
+
+1. Push this folder to GitHub.
+2. Railway → **New Project → Deploy from GitHub repo**. It reads `railway.json`.
+3. **Variables → New Variable**, and add both of these before your first visit:
 
 ```
 ADMIN_PASSWORD=something-long
 CLIENT_PASSWORD=something-else-long
 ```
 
-**Then regenerate your table codes** from the Owner screen so they point at the
-new web address instead of the Wi-Fi one.
+The app refuses to start on a public address while either password is still the
+printed default, and tells you which one to set — an owner screen anyone can
+open is worse than a failed deploy.
 
-Two things to sort out before you go public: change those passwords from the
-defaults, and note that `data.json` lives on the server's disk — some free
-hosts wipe it on restart, so download your CSV regularly or attach a persistent
-disk.
+**Then regenerate your table codes** from the Owner screen, so they point at the
+new web address instead of the Wi-Fi one. The old printed codes will keep
+sending guests to an address that only works inside the cafe.
+
+### Keeping your orders
+
+`data.json` holds everything. On a host it sits on the container's disk, which
+is **wiped on every deploy and every restart** — the app prints a warning at
+startup when that's the situation you're in.
+
+To keep it, attach a disk and point `DATA_DIR` at where it's mounted:
+
+```
+DATA_DIR=/var/data
+```
+
+`render.yaml` has the two blocks to uncomment for this; on Railway, add a
+Volume and set `DATA_DIR` to its mount path. Both need a paid instance.
+
+Worth knowing about free tiers: Render's sleeps after 15 minutes of quiet, and
+the next guest to scan waits about a minute for it to wake. Fine for showing
+someone; not for a service day.
+
+Until you've done that, **Orders → Download CSV** before every deploy.
 
 ---
 
@@ -215,6 +253,13 @@ reserve a fixed address for that laptop.
 **Counter says "reconnecting"** — it recovers on its own within a few seconds.
 If it stays there, the server window has closed.
 
+**Deploy failed with "will not start on a public address"** — that's the app
+stopping on purpose because a password is still the printed default. Set
+`ADMIN_PASSWORD` and `CLIENT_PASSWORD` on your host and deploy again.
+
+**Everything reset after a deploy** — the host wiped `data.json`. See
+*Putting it online → Keeping your orders*.
+
 ---
 
 ## What's in the folder
@@ -223,6 +268,9 @@ If it stays there, the server window has closed.
 server.js      the app — routes, pricing, sessions
 seed.js        your printed menu, used the first time it runs
 test.js        the 53 checks
+package.json   how a host knows to run it (no packages to install)
+render.yaml    Render reads this when you deploy
+railway.json   Railway reads this when you deploy
 public/
   index.html   guest ordering
   client.html  counter

@@ -1,0 +1,8 @@
+# your live data — orders, prices, settings. Never belongs in the repo:
+# pushing it would overwrite the shop's real data on the next deploy.
+data.json
+
+node_modules/
+npm-debug.log*
+.DS_Store
+.env

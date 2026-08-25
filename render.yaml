@@ -1,0 +1,39 @@
+# Render blueprint — https://render.com/docs/blueprint-spec
+#
+# In Render: New → Blueprint → point it at this repository.
+# It reads this file and sets the service up for you.
+#
+# Two passwords are generated for you. After the first deploy, read them from
+# Dashboard → tangerrine → Environment. You type each one once per device.
+
+services:
+  - type: web
+    name: tangerrine
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: CLIENT_PASSWORD
+        generateValue: true
+
+# ── Keeping your orders ───────────────────────────────────────────────────
+# On the free plan the filesystem is wiped on every deploy and every restart,
+# and the service sleeps after 15 minutes of quiet (the next guest waits about
+# a minute for it to wake). That is fine for trying it out, not for a service
+# day. To keep your data, swap `plan: free` above for a paid instance and add
+# these two blocks to the service:
+#
+#     envVars:
+#       - key: DATA_DIR
+#         value: /var/data
+#     disk:
+#       name: tangerrine-data
+#       mountPath: /var/data
+#       sizeGB: 1
+#
+# DATA_DIR is what moves data.json onto the disk. Without it the disk is
+# mounted but unused.
