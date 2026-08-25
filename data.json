@@ -1,0 +1,2060 @@
+{
+  "version": 1,
+  "settings": {
+    "cafeName": "Tangerrine",
+    "tagline": "Coffee, plants & long mornings",
+    "address": "Pune, Maharashtra",
+    "phone": "",
+    "upiId": "",
+    "sessionMinutes": 30,
+    "taxPercent": 5,
+    "taxLabel": "GST",
+    "serviceChargePercent": 0,
+    "tableCount": 16,
+    "currency": "₹",
+    "acceptingOrders": true,
+    "closedMessage": "The kitchen is closed right now. Please check with our team."
+  },
+  "categories": [
+    {
+      "id": "espresso",
+      "name": "Espresso Bar",
+      "group": "Coffee Specialities",
+      "art": "espresso-machine",
+      "sort": 0,
+      "hidden": false
+    },
+    {
+      "id": "signature",
+      "name": "Signature",
+      "group": "Coffee Specialities",
+      "art": "beans",
+      "note": "House pours you will not find anywhere else",
+      "sort": 1,
+      "hidden": false
+    },
+    {
+      "id": "iced",
+      "name": "Iced Bar",
+      "group": "Coffee Specialities",
+      "art": "iced-glass",
+      "sort": 2,
+      "hidden": false
+    },
+    {
+      "id": "shakes",
+      "name": "Shakes",
+      "group": "Cold",
+      "art": "shake",
+      "sort": 3,
+      "hidden": false
+    },
+    {
+      "id": "coolers",
+      "name": "Crafted Coolers",
+      "group": "Cold",
+      "art": "iced-glass",
+      "sort": 4,
+      "hidden": false
+    },
+    {
+      "id": "bloom",
+      "name": "Bloom",
+      "group": "Cold",
+      "art": "lavender",
+      "note": "Loose leaf infusions",
+      "sort": 5,
+      "hidden": false
+    },
+    {
+      "id": "eggs",
+      "name": "Eggs",
+      "group": "Kitchen",
+      "art": "eggs",
+      "sort": 6,
+      "hidden": false
+    },
+    {
+      "id": "breakfast",
+      "name": "All day Breakfast",
+      "group": "Kitchen",
+      "art": "bowl",
+      "sort": 7,
+      "hidden": false
+    },
+    {
+      "id": "opentoast",
+      "name": "Open Toast",
+      "group": "Kitchen",
+      "art": "toast",
+      "note": "Served with house salad",
+      "sort": 8,
+      "hidden": false
+    },
+    {
+      "id": "smallplates",
+      "name": "Small Plates",
+      "group": "Kitchen",
+      "art": "fries",
+      "sort": 9,
+      "hidden": false
+    },
+    {
+      "id": "bigbites",
+      "name": "Big Bites",
+      "group": "Kitchen",
+      "art": "prawn",
+      "sort": 10,
+      "hidden": false
+    },
+    {
+      "id": "sandwiches",
+      "name": "Sandwiches",
+      "group": "Kitchen",
+      "art": "sandwich",
+      "note": "On focaccia. Sourdough +₹20",
+      "sort": 11,
+      "hidden": false
+    },
+    {
+      "id": "burgers",
+      "name": "Burgers",
+      "group": "Kitchen",
+      "art": "burger",
+      "note": "Served with house salad & potato wedges",
+      "sort": 12,
+      "hidden": false
+    },
+    {
+      "id": "salads",
+      "name": "Salads",
+      "group": "Kitchen",
+      "art": "salad",
+      "sort": 13,
+      "hidden": false
+    },
+    {
+      "id": "bigplates",
+      "name": "Big Plates",
+      "group": "Kitchen",
+      "art": "steak",
+      "note": "Served with rice and veggies",
+      "sort": 14,
+      "hidden": false
+    },
+    {
+      "id": "pastas",
+      "name": "Pastas",
+      "group": "Kitchen",
+      "art": "pasta",
+      "sort": 15,
+      "hidden": false
+    },
+    {
+      "id": "sweettoast",
+      "name": "Sweet Toast",
+      "group": "Sweet",
+      "art": "frenchtoast",
+      "note": "Ask for eggless options",
+      "sort": 16,
+      "hidden": false
+    },
+    {
+      "id": "dessert",
+      "name": "Dessert",
+      "group": "Sweet",
+      "art": "cake",
+      "sort": 17,
+      "hidden": false
+    }
+  ],
+  "menu": [
+    {
+      "id": "i001",
+      "category": "espresso",
+      "name": "Espresso",
+      "price": 160,
+      "desc": "",
+      "veg": true,
+      "art": "espresso-cup",
+      "image": "img/i001.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 0
+    },
+    {
+      "id": "i002",
+      "category": "espresso",
+      "name": "Americano",
+      "price": 190,
+      "desc": "",
+      "veg": true,
+      "art": "espresso-cup",
+      "image": "img/i002.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 1
+    },
+    {
+      "id": "i003",
+      "category": "espresso",
+      "name": "Cappuccino",
+      "price": 215,
+      "desc": "",
+      "veg": true,
+      "art": "latte-cup",
+      "image": "img/i003.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 2
+    },
+    {
+      "id": "i004",
+      "category": "espresso",
+      "name": "Babyccino",
+      "price": 180,
+      "desc": "Warm frothed milk, no coffee",
+      "veg": true,
+      "art": "latte-cup",
+      "image": "img/i004.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 3
+    },
+    {
+      "id": "i005",
+      "category": "espresso",
+      "name": "Latte",
+      "price": 215,
+      "desc": "",
+      "veg": true,
+      "art": "latte-cup",
+      "image": "img/i005.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 4
+    },
+    {
+      "id": "i006",
+      "category": "espresso",
+      "name": "Flat White",
+      "price": 225,
+      "desc": "",
+      "veg": true,
+      "art": "latte-cup",
+      "image": "img/i006.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 5
+    },
+    {
+      "id": "i007",
+      "category": "espresso",
+      "name": "Macchiato",
+      "price": 165,
+      "desc": "",
+      "veg": true,
+      "art": "espresso-cup",
+      "image": "img/i007.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 6
+    },
+    {
+      "id": "i008",
+      "category": "espresso",
+      "name": "Mocha",
+      "price": 235,
+      "desc": "",
+      "veg": true,
+      "art": "latte-cup",
+      "image": "img/i008.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 7
+    },
+    {
+      "id": "i009",
+      "category": "espresso",
+      "name": "Long Black",
+      "price": 160,
+      "desc": "",
+      "veg": true,
+      "art": "espresso-cup",
+      "image": "img/i009.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 8
+    },
+    {
+      "id": "i010",
+      "category": "espresso",
+      "name": "Cortado",
+      "price": 160,
+      "desc": "",
+      "veg": true,
+      "art": "espresso-cup",
+      "image": "img/i010.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 9
+    },
+    {
+      "id": "i011",
+      "category": "espresso",
+      "name": "Dark Chocolate Mocha",
+      "price": 240,
+      "desc": "House special",
+      "veg": true,
+      "art": "latte-cup",
+      "image": "img/i011.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 10
+    },
+    {
+      "id": "i012",
+      "category": "signature",
+      "name": "Tangerrine Coffee",
+      "price": 225,
+      "desc": "Single shot coffee, maple syrup & oat milk",
+      "veg": true,
+      "art": "beans",
+      "image": "img/i012.jpg",
+      "options": [
+        {
+          "name": "Hot or iced",
+          "required": true,
+          "choices": [
+            {
+              "label": "Hot",
+              "price": 0
+            },
+            {
+              "label": "Iced",
+              "price": 0
+            }
+          ]
+        }
+      ],
+      "addons": [],
+      "available": true,
+      "sort": 11
+    },
+    {
+      "id": "i013",
+      "category": "signature",
+      "name": "Gloomy Myst",
+      "price": 230,
+      "desc": "Aromatic spices, jaggery & oat milk",
+      "veg": true,
+      "art": "beans",
+      "image": "img/i013.jpg",
+      "options": [
+        {
+          "name": "Hot or iced",
+          "required": true,
+          "choices": [
+            {
+              "label": "Hot",
+              "price": 0
+            },
+            {
+              "label": "Iced",
+              "price": 0
+            }
+          ]
+        }
+      ],
+      "addons": [],
+      "available": true,
+      "sort": 12
+    },
+    {
+      "id": "i014",
+      "category": "iced",
+      "name": "Iced Americano",
+      "price": 190,
+      "desc": "",
+      "veg": true,
+      "art": "iced-glass",
+      "image": "img/i014.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 13
+    },
+    {
+      "id": "i015",
+      "category": "iced",
+      "name": "Iced Latte",
+      "price": 215,
+      "desc": "",
+      "veg": true,
+      "art": "iced-glass",
+      "image": "img/i015.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 14
+    },
+    {
+      "id": "i016",
+      "category": "iced",
+      "name": "Iced Mocha",
+      "price": 235,
+      "desc": "",
+      "veg": true,
+      "art": "iced-glass",
+      "image": "img/i016.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 15
+    },
+    {
+      "id": "i017",
+      "category": "iced",
+      "name": "Classic Cold Coffee",
+      "price": 215,
+      "desc": "",
+      "veg": true,
+      "art": "iced-glass",
+      "image": "img/i017.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 16
+    },
+    {
+      "id": "i018",
+      "category": "iced",
+      "name": "Spanish Iced Latte",
+      "price": 300,
+      "desc": "",
+      "veg": true,
+      "art": "iced-glass",
+      "image": "img/i018.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 17
+    },
+    {
+      "id": "i019",
+      "category": "iced",
+      "name": "Coconut Espresso",
+      "price": 200,
+      "desc": "",
+      "veg": true,
+      "art": "iced-glass",
+      "image": "img/i019.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 18
+    },
+    {
+      "id": "i020",
+      "category": "shakes",
+      "name": "Nutella Shake",
+      "price": 300,
+      "desc": "",
+      "veg": true,
+      "art": "shake",
+      "image": "img/i020.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Caramel",
+          "price": 0
+        },
+        {
+          "label": "Hazelnut",
+          "price": 0
+        },
+        {
+          "label": "Vanilla",
+          "price": 0
+        },
+        {
+          "label": "Oat milk",
+          "price": 0
+        },
+        {
+          "label": "Extra single shot",
+          "price": 35
+        }
+      ],
+      "available": true,
+      "sort": 19
+    },
+    {
+      "id": "i021",
+      "category": "shakes",
+      "name": "Lotus Biscoff Shake",
+      "price": 310,
+      "desc": "",
+      "veg": true,
+      "art": "shake",
+      "image": "img/i021.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Caramel",
+          "price": 0
+        },
+        {
+          "label": "Hazelnut",
+          "price": 0
+        },
+        {
+          "label": "Vanilla",
+          "price": 0
+        },
+        {
+          "label": "Oat milk",
+          "price": 0
+        },
+        {
+          "label": "Extra single shot",
+          "price": 35
+        }
+      ],
+      "available": true,
+      "sort": 20
+    },
+    {
+      "id": "i022",
+      "category": "shakes",
+      "name": "Vanilla Shake",
+      "price": 280,
+      "desc": "",
+      "veg": true,
+      "art": "shake",
+      "image": "img/i022.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Caramel",
+          "price": 0
+        },
+        {
+          "label": "Hazelnut",
+          "price": 0
+        },
+        {
+          "label": "Vanilla",
+          "price": 0
+        },
+        {
+          "label": "Oat milk",
+          "price": 0
+        },
+        {
+          "label": "Extra single shot",
+          "price": 35
+        }
+      ],
+      "available": true,
+      "sort": 21
+    },
+    {
+      "id": "i023",
+      "category": "shakes",
+      "name": "Coffee Caramel Shake",
+      "price": 290,
+      "desc": "",
+      "veg": true,
+      "art": "shake",
+      "image": "img/i023.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Caramel",
+          "price": 0
+        },
+        {
+          "label": "Hazelnut",
+          "price": 0
+        },
+        {
+          "label": "Vanilla",
+          "price": 0
+        },
+        {
+          "label": "Oat milk",
+          "price": 0
+        },
+        {
+          "label": "Extra single shot",
+          "price": 35
+        }
+      ],
+      "available": true,
+      "sort": 22
+    },
+    {
+      "id": "i024",
+      "category": "coolers",
+      "name": "Peach Ice Tea",
+      "price": 225,
+      "desc": "",
+      "veg": true,
+      "art": "iced-glass",
+      "image": "img/i024.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 23
+    },
+    {
+      "id": "i025",
+      "category": "coolers",
+      "name": "Classic Mint Lemonade",
+      "price": 225,
+      "desc": "",
+      "veg": true,
+      "art": "iced-glass",
+      "image": "img/i025.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 24
+    },
+    {
+      "id": "i026",
+      "category": "bloom",
+      "name": "Rose Hibiscus",
+      "price": 200,
+      "desc": "",
+      "veg": true,
+      "art": "lavender",
+      "image": "img/i026.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 25
+    },
+    {
+      "id": "i027",
+      "category": "bloom",
+      "name": "Camomile, Mint, Lavender",
+      "price": 200,
+      "desc": "",
+      "veg": true,
+      "art": "lavender",
+      "image": "img/i027.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 26
+    },
+    {
+      "id": "i028",
+      "category": "bloom",
+      "name": "Kashmiri Kahwa",
+      "price": 215,
+      "desc": "",
+      "veg": true,
+      "art": "lavender",
+      "image": "img/i028.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 27
+    },
+    {
+      "id": "i029",
+      "category": "eggs",
+      "name": "Full English Breakfast",
+      "price": 450,
+      "desc": "Chicken sausage, hash brown, baked beans, choice of eggs, sourdough & hot coffee",
+      "veg": false,
+      "art": "eggs",
+      "image": "img/i029.jpg",
+      "options": [
+        {
+          "name": "Choice of eggs",
+          "required": true,
+          "choices": [
+            {
+              "label": "Sunny side up",
+              "price": 0
+            },
+            {
+              "label": "Scrambled",
+              "price": 0
+            },
+            {
+              "label": "Omelette",
+              "price": 0
+            }
+          ]
+        }
+      ],
+      "addons": [],
+      "available": true,
+      "sort": 28
+    },
+    {
+      "id": "i030",
+      "category": "eggs",
+      "name": "Masala Omelette",
+      "price": 200,
+      "desc": "Spiced onion & tomato masala",
+      "veg": false,
+      "art": "eggs",
+      "image": "img/i030.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 29
+    },
+    {
+      "id": "i031",
+      "category": "eggs",
+      "name": "Cheese Omelette",
+      "price": 200,
+      "desc": "Soft omelette with melted cheese",
+      "veg": false,
+      "art": "eggs",
+      "image": "img/i031.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 30
+    },
+    {
+      "id": "i032",
+      "category": "eggs",
+      "name": "Creamy Mushroom Omelette",
+      "price": 240,
+      "desc": "Omelette filled with creamy mushrooms",
+      "veg": false,
+      "art": "eggs",
+      "image": "img/i032.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 31
+    },
+    {
+      "id": "i033",
+      "category": "eggs",
+      "name": "Creamy Smoked Chicken Omelette",
+      "price": 250,
+      "desc": "Creamy chicken in omelette",
+      "veg": false,
+      "art": "eggs",
+      "image": "img/i033.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 32
+    },
+    {
+      "id": "i034",
+      "category": "eggs",
+      "name": "Indian Style Scrambled Eggs",
+      "price": 180,
+      "desc": "Onion, tomato & mild spices",
+      "veg": false,
+      "art": "eggs",
+      "image": "img/i034.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 33
+    },
+    {
+      "id": "i035",
+      "category": "eggs",
+      "name": "Truffle Oil Scrambled Eggs",
+      "price": 260,
+      "desc": "Creamy eggs with truffle oil",
+      "veg": false,
+      "art": "eggs",
+      "image": "img/i035.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 34
+    },
+    {
+      "id": "i036",
+      "category": "eggs",
+      "name": "Sunny Side Up",
+      "price": 140,
+      "desc": "Runny yolk eggs",
+      "veg": false,
+      "art": "eggs",
+      "image": "img/i036.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 35
+    },
+    {
+      "id": "i037",
+      "category": "eggs",
+      "name": "Turkish Eggs",
+      "price": 250,
+      "desc": "Sunny side up eggs in garlic sauce, topped with chilli oil & zaatar",
+      "veg": false,
+      "art": "eggs",
+      "image": "img/i037.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 36
+    },
+    {
+      "id": "i038",
+      "category": "breakfast",
+      "name": "Greek Yogurt Bowl",
+      "price": 250,
+      "desc": "In-house greek yogurt topped with granola & fresh fruits",
+      "veg": true,
+      "art": "bowl",
+      "image": "img/i038.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 37
+    },
+    {
+      "id": "i039",
+      "category": "breakfast",
+      "name": "Avocado & Banana Smoothie",
+      "price": 230,
+      "desc": "",
+      "veg": true,
+      "art": "shake",
+      "image": "img/i039.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 38
+    },
+    {
+      "id": "i040",
+      "category": "breakfast",
+      "name": "Breakfast Smoothie",
+      "price": 230,
+      "desc": "",
+      "veg": true,
+      "art": "shake",
+      "image": "img/i040.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 39
+    },
+    {
+      "id": "i041",
+      "category": "opentoast",
+      "name": "Avocado Toast",
+      "price": 300,
+      "desc": "Creamy avocado & feta on toast",
+      "veg": true,
+      "art": "toast",
+      "image": "img/i041.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 40
+    },
+    {
+      "id": "i042",
+      "category": "opentoast",
+      "name": "Creamy Mushroom Toast",
+      "price": 280,
+      "desc": "Buttery mushrooms in creamy sauce",
+      "veg": true,
+      "art": "toast",
+      "image": "img/i042.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 41
+    },
+    {
+      "id": "i043",
+      "category": "opentoast",
+      "name": "Smoked Chicken Toast",
+      "price": 300,
+      "desc": "Smoked chicken on toast",
+      "veg": false,
+      "art": "toast",
+      "image": "img/i043.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 42
+    },
+    {
+      "id": "i044",
+      "category": "opentoast",
+      "name": "Hummus & Mushroom Toast",
+      "price": 300,
+      "desc": "Sauteed mushrooms on hummus spread",
+      "veg": true,
+      "art": "toast",
+      "image": "img/i044.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 43
+    },
+    {
+      "id": "i045",
+      "category": "opentoast",
+      "name": "Truffle Egg Toast",
+      "price": 280,
+      "desc": "Creamy truffle scrambled eggs on toast",
+      "veg": false,
+      "art": "toast",
+      "image": "img/i045.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 44
+    },
+    {
+      "id": "i046",
+      "category": "opentoast",
+      "name": "Creamy Burrata Pesto Toast",
+      "price": 300,
+      "desc": "Olive oil toasted cherry tomatoes, burrata & pesto sauce on toast",
+      "veg": true,
+      "art": "toast",
+      "image": "img/i046.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 45
+    },
+    {
+      "id": "i047",
+      "category": "smallplates",
+      "name": "Salted Fries",
+      "price": 180,
+      "desc": "Golden crispy, lightly salted",
+      "veg": true,
+      "art": "fries",
+      "image": "img/i047.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Feta",
+          "price": 45
+        }
+      ],
+      "available": true,
+      "sort": 46
+    },
+    {
+      "id": "i048",
+      "category": "smallplates",
+      "name": "Peri Peri Fries",
+      "price": 200,
+      "desc": "Fries with peri peri spice",
+      "veg": true,
+      "art": "fries",
+      "image": "img/i048.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Feta",
+          "price": 45
+        }
+      ],
+      "available": true,
+      "sort": 47
+    },
+    {
+      "id": "i049",
+      "category": "smallplates",
+      "name": "Cheesy Fries",
+      "price": 225,
+      "desc": "Cheese sauce on fries",
+      "veg": true,
+      "art": "fries",
+      "image": "img/i049.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Feta",
+          "price": 45
+        }
+      ],
+      "available": true,
+      "sort": 48
+    },
+    {
+      "id": "i050",
+      "category": "smallplates",
+      "name": "Truffle Parmesan Fries",
+      "price": 250,
+      "desc": "Truffle oil & shaved parmesan on fries",
+      "veg": true,
+      "art": "fries",
+      "image": "img/i050.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Feta",
+          "price": 45
+        }
+      ],
+      "available": true,
+      "sort": 49
+    },
+    {
+      "id": "i051",
+      "category": "smallplates",
+      "name": "Potato Wedges",
+      "price": 235,
+      "desc": "Thick cut potatoes",
+      "veg": true,
+      "art": "fries",
+      "image": "img/i051.jpg",
+      "options": [
+        {
+          "name": "Seasoning",
+          "required": true,
+          "choices": [
+            {
+              "label": "Salted",
+              "price": 0
+            },
+            {
+              "label": "Peri peri",
+              "price": 10
+            }
+          ]
+        }
+      ],
+      "addons": [
+        {
+          "label": "Feta",
+          "price": 45
+        }
+      ],
+      "available": true,
+      "sort": 50
+    },
+    {
+      "id": "i052",
+      "category": "smallplates",
+      "name": "Garlic Bread",
+      "price": 215,
+      "desc": "Toasted bread with garlic & herbs",
+      "veg": true,
+      "art": "garlicbread",
+      "image": "img/i052.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 51
+    },
+    {
+      "id": "i053",
+      "category": "smallplates",
+      "name": "Cheese Garlic Bread",
+      "price": 245,
+      "desc": "Garlic bread topped with melted cheese",
+      "veg": true,
+      "art": "garlicbread",
+      "image": "img/i053.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 52
+    },
+    {
+      "id": "i054",
+      "category": "bigbites",
+      "name": "Butter Garlic Mushroom",
+      "price": 250,
+      "desc": "Sauteed mushrooms with garlic & herbs",
+      "veg": true,
+      "art": "mushroom",
+      "image": "img/i054.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 53
+    },
+    {
+      "id": "i055",
+      "category": "bigbites",
+      "name": "Chicken Peri Peri Strips",
+      "price": 320,
+      "desc": "Fried chicken with peri peri seasoning",
+      "veg": false,
+      "art": "chicken",
+      "image": "img/i055.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 54
+    },
+    {
+      "id": "i056",
+      "category": "bigbites",
+      "name": "Creamy Prawns",
+      "price": 380,
+      "desc": "Sauteed prawns in creamy sauce",
+      "veg": false,
+      "art": "prawn",
+      "image": "img/i056.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 55
+    },
+    {
+      "id": "i057",
+      "category": "bigbites",
+      "name": "Butter Garlic Prawns",
+      "price": 360,
+      "desc": "Sauteed prawns in garlic sauce",
+      "veg": false,
+      "art": "prawn",
+      "image": "img/i057.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 56
+    },
+    {
+      "id": "i058",
+      "category": "sandwiches",
+      "name": "Grilled Veg Cheddar",
+      "price": 280,
+      "desc": "Veggies & melted cheddar",
+      "veg": true,
+      "art": "sandwich",
+      "image": "img/i058.jpg",
+      "options": [
+        {
+          "name": "Choice of bread",
+          "required": true,
+          "choices": [
+            {
+              "label": "Focaccia",
+              "price": 0
+            },
+            {
+              "label": "Sourdough",
+              "price": 20
+            }
+          ]
+        }
+      ],
+      "addons": [],
+      "available": true,
+      "sort": 57
+    },
+    {
+      "id": "i059",
+      "category": "sandwiches",
+      "name": "Roasted Tomato & Mozzarella",
+      "price": 270,
+      "desc": "Tomato, mozzarella & pesto sauce",
+      "veg": true,
+      "art": "sandwich",
+      "image": "img/i059.jpg",
+      "options": [
+        {
+          "name": "Choice of bread",
+          "required": true,
+          "choices": [
+            {
+              "label": "Focaccia",
+              "price": 0
+            },
+            {
+              "label": "Sourdough",
+              "price": 20
+            }
+          ]
+        }
+      ],
+      "addons": [],
+      "available": true,
+      "sort": 58
+    },
+    {
+      "id": "i060",
+      "category": "sandwiches",
+      "name": "Paneer Pesto",
+      "price": 290,
+      "desc": "Sauteed paneer in pesto sauce, roasted tomatoes",
+      "veg": true,
+      "art": "sandwich",
+      "image": "img/i060.jpg",
+      "options": [
+        {
+          "name": "Choice of bread",
+          "required": true,
+          "choices": [
+            {
+              "label": "Focaccia",
+              "price": 0
+            },
+            {
+              "label": "Sourdough",
+              "price": 20
+            }
+          ]
+        }
+      ],
+      "addons": [],
+      "available": true,
+      "sort": 59
+    },
+    {
+      "id": "i061",
+      "category": "sandwiches",
+      "name": "Smoky Chicken",
+      "price": 330,
+      "desc": "Spicy chicken with melted cheese",
+      "veg": false,
+      "art": "sandwich",
+      "image": "img/i061.jpg",
+      "options": [
+        {
+          "name": "Choice of bread",
+          "required": true,
+          "choices": [
+            {
+              "label": "Focaccia",
+              "price": 0
+            },
+            {
+              "label": "Sourdough",
+              "price": 20
+            }
+          ]
+        }
+      ],
+      "addons": [],
+      "available": true,
+      "sort": 60
+    },
+    {
+      "id": "i062",
+      "category": "sandwiches",
+      "name": "Chicken Pesto",
+      "price": 330,
+      "desc": "Roasted chicken in pesto & tomatoes",
+      "veg": false,
+      "art": "sandwich",
+      "image": "img/i062.jpg",
+      "options": [
+        {
+          "name": "Choice of bread",
+          "required": true,
+          "choices": [
+            {
+              "label": "Focaccia",
+              "price": 0
+            },
+            {
+              "label": "Sourdough",
+              "price": 20
+            }
+          ]
+        }
+      ],
+      "addons": [],
+      "available": true,
+      "sort": 61
+    },
+    {
+      "id": "i063",
+      "category": "burgers",
+      "name": "Veggie Burger",
+      "price": 300,
+      "desc": "Crispy veggie patty with cocktail sauce",
+      "veg": true,
+      "art": "burger",
+      "image": "img/i063.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 62
+    },
+    {
+      "id": "i064",
+      "category": "burgers",
+      "name": "Crispy Chicken Burger",
+      "price": 350,
+      "desc": "Fried chicken with cocktail sauce",
+      "veg": false,
+      "art": "burger",
+      "image": "img/i064.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 63
+    },
+    {
+      "id": "i065",
+      "category": "burgers",
+      "name": "Grilled Chicken Burger",
+      "price": 350,
+      "desc": "Grilled chicken with cheese sauce",
+      "veg": false,
+      "art": "burger",
+      "image": "img/i065.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 64
+    },
+    {
+      "id": "i066",
+      "category": "salads",
+      "name": "Caesar Salad",
+      "price": 350,
+      "desc": "Romaine, parmesan, croutons & caesar dressing",
+      "veg": true,
+      "art": "salad",
+      "image": "img/i066.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Paneer",
+          "price": 80
+        },
+        {
+          "label": "Chicken",
+          "price": 105
+        },
+        {
+          "label": "Prawns",
+          "price": 200
+        }
+      ],
+      "available": true,
+      "sort": 65
+    },
+    {
+      "id": "i067",
+      "category": "salads",
+      "name": "Avocado Salad",
+      "price": 340,
+      "desc": "Fresh avocados, greens & dressing",
+      "veg": true,
+      "art": "salad",
+      "image": "img/i067.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Paneer",
+          "price": 80
+        },
+        {
+          "label": "Chicken",
+          "price": 105
+        },
+        {
+          "label": "Prawns",
+          "price": 200
+        }
+      ],
+      "available": true,
+      "sort": 66
+    },
+    {
+      "id": "i068",
+      "category": "bigplates",
+      "name": "Cottage Cheese Steak",
+      "price": 450,
+      "desc": "Pan-seared paneer with pesto & coriander sauce",
+      "veg": true,
+      "art": "steak",
+      "image": "img/i068.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 67
+    },
+    {
+      "id": "i069",
+      "category": "bigplates",
+      "name": "Chipotle Chicken",
+      "price": 480,
+      "desc": "Grilled chicken in chilli chipotle sauce",
+      "veg": false,
+      "art": "steak",
+      "image": "img/i069.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 68
+    },
+    {
+      "id": "i070",
+      "category": "bigplates",
+      "name": "Pan Fried Chicken",
+      "price": 480,
+      "desc": "Roasted chicken with spicy sauce & spaghetti",
+      "veg": false,
+      "art": "steak",
+      "image": "img/i070.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 69
+    },
+    {
+      "id": "i071",
+      "category": "bigplates",
+      "name": "Grilled Chicken",
+      "price": 480,
+      "desc": "Grilled chicken with creamy coconut sauce",
+      "veg": false,
+      "art": "steak",
+      "image": "img/i071.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 70
+    },
+    {
+      "id": "i072",
+      "category": "pastas",
+      "name": "Three Cheese Pasta",
+      "price": 450,
+      "desc": "Creamy three cheese sauce",
+      "veg": true,
+      "art": "pasta",
+      "image": "img/i072.jpg",
+      "options": [
+        {
+          "name": "Choice of pasta",
+          "required": true,
+          "choices": [
+            {
+              "label": "Penne",
+              "price": 0
+            },
+            {
+              "label": "Spaghetti",
+              "price": 0
+            }
+          ]
+        }
+      ],
+      "addons": [
+        {
+          "label": "Assorted Veggies",
+          "price": 80
+        },
+        {
+          "label": "Mushrooms",
+          "price": 80
+        },
+        {
+          "label": "Parmesan",
+          "price": 90
+        },
+        {
+          "label": "Roasted Chicken",
+          "price": 105
+        },
+        {
+          "label": "Prawns",
+          "price": 200
+        }
+      ],
+      "available": true,
+      "sort": 71
+    },
+    {
+      "id": "i073",
+      "category": "pastas",
+      "name": "Classic Aglio e Olio",
+      "price": 400,
+      "desc": "Olive oil, garlic & herb butter",
+      "veg": true,
+      "art": "pasta",
+      "image": "img/i073.jpg",
+      "options": [
+        {
+          "name": "Choice of pasta",
+          "required": true,
+          "choices": [
+            {
+              "label": "Penne",
+              "price": 0
+            },
+            {
+              "label": "Spaghetti",
+              "price": 0
+            }
+          ]
+        }
+      ],
+      "addons": [
+        {
+          "label": "Assorted Veggies",
+          "price": 80
+        },
+        {
+          "label": "Mushrooms",
+          "price": 80
+        },
+        {
+          "label": "Parmesan",
+          "price": 90
+        },
+        {
+          "label": "Roasted Chicken",
+          "price": 105
+        },
+        {
+          "label": "Prawns",
+          "price": 200
+        }
+      ],
+      "available": true,
+      "sort": 72
+    },
+    {
+      "id": "i074",
+      "category": "pastas",
+      "name": "Aglio e Olio",
+      "price": 415,
+      "desc": "Olive oil & garlic, your choice of topping",
+      "veg": false,
+      "art": "pasta",
+      "image": "img/i074.jpg",
+      "options": [
+        {
+          "name": "Choice of pasta",
+          "required": true,
+          "choices": [
+            {
+              "label": "Penne",
+              "price": 0
+            },
+            {
+              "label": "Spaghetti",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "name": "Topping",
+          "required": true,
+          "choices": [
+            {
+              "label": "Mushrooms",
+              "price": 0
+            },
+            {
+              "label": "Prawns",
+              "price": 35
+            }
+          ]
+        }
+      ],
+      "addons": [
+        {
+          "label": "Assorted Veggies",
+          "price": 80
+        },
+        {
+          "label": "Mushrooms",
+          "price": 80
+        },
+        {
+          "label": "Parmesan",
+          "price": 90
+        },
+        {
+          "label": "Roasted Chicken",
+          "price": 105
+        },
+        {
+          "label": "Prawns",
+          "price": 200
+        }
+      ],
+      "available": true,
+      "sort": 73
+    },
+    {
+      "id": "i075",
+      "category": "pastas",
+      "name": "Alfredo",
+      "price": 400,
+      "desc": "Creamy white sauce",
+      "veg": false,
+      "art": "pasta",
+      "image": "img/i075.jpg",
+      "options": [
+        {
+          "name": "Choice of pasta",
+          "required": true,
+          "choices": [
+            {
+              "label": "Penne",
+              "price": 0
+            },
+            {
+              "label": "Spaghetti",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "name": "Choice of protein",
+          "required": true,
+          "choices": [
+            {
+              "label": "Veg",
+              "price": 0
+            },
+            {
+              "label": "Chicken",
+              "price": 25
+            }
+          ]
+        }
+      ],
+      "addons": [
+        {
+          "label": "Assorted Veggies",
+          "price": 80
+        },
+        {
+          "label": "Mushrooms",
+          "price": 80
+        },
+        {
+          "label": "Parmesan",
+          "price": 90
+        },
+        {
+          "label": "Roasted Chicken",
+          "price": 105
+        },
+        {
+          "label": "Prawns",
+          "price": 200
+        }
+      ],
+      "available": true,
+      "sort": 74
+    },
+    {
+      "id": "i076",
+      "category": "pastas",
+      "name": "Spicy Tomato Burrata",
+      "price": 450,
+      "desc": "Spicy tomato sauce with fresh burrata",
+      "veg": true,
+      "art": "pasta",
+      "image": "img/i076.jpg",
+      "options": [
+        {
+          "name": "Choice of pasta",
+          "required": true,
+          "choices": [
+            {
+              "label": "Penne",
+              "price": 0
+            },
+            {
+              "label": "Spaghetti",
+              "price": 0
+            }
+          ]
+        }
+      ],
+      "addons": [
+        {
+          "label": "Assorted Veggies",
+          "price": 80
+        },
+        {
+          "label": "Mushrooms",
+          "price": 80
+        },
+        {
+          "label": "Parmesan",
+          "price": 90
+        },
+        {
+          "label": "Roasted Chicken",
+          "price": 105
+        },
+        {
+          "label": "Prawns",
+          "price": 200
+        }
+      ],
+      "available": true,
+      "sort": 75
+    },
+    {
+      "id": "i077",
+      "category": "pastas",
+      "name": "Arrabbiata Pasta",
+      "price": 400,
+      "desc": "Red sauce",
+      "veg": true,
+      "art": "pasta",
+      "image": "img/i077.jpg",
+      "options": [
+        {
+          "name": "Choice of pasta",
+          "required": true,
+          "choices": [
+            {
+              "label": "Penne",
+              "price": 0
+            },
+            {
+              "label": "Spaghetti",
+              "price": 0
+            }
+          ]
+        }
+      ],
+      "addons": [
+        {
+          "label": "Assorted Veggies",
+          "price": 80
+        },
+        {
+          "label": "Mushrooms",
+          "price": 80
+        },
+        {
+          "label": "Parmesan",
+          "price": 90
+        },
+        {
+          "label": "Roasted Chicken",
+          "price": 105
+        },
+        {
+          "label": "Prawns",
+          "price": 200
+        }
+      ],
+      "available": true,
+      "sort": 76
+    },
+    {
+      "id": "i078",
+      "category": "pastas",
+      "name": "Classic Pesto",
+      "price": 400,
+      "desc": "Basil pesto sauce",
+      "veg": false,
+      "art": "pasta",
+      "image": "img/i078.jpg",
+      "options": [
+        {
+          "name": "Choice of pasta",
+          "required": true,
+          "choices": [
+            {
+              "label": "Penne",
+              "price": 0
+            },
+            {
+              "label": "Spaghetti",
+              "price": 0
+            }
+          ]
+        },
+        {
+          "name": "Choice of protein",
+          "required": true,
+          "choices": [
+            {
+              "label": "Veg",
+              "price": 0
+            },
+            {
+              "label": "Chicken",
+              "price": 25
+            }
+          ]
+        }
+      ],
+      "addons": [
+        {
+          "label": "Assorted Veggies",
+          "price": 80
+        },
+        {
+          "label": "Mushrooms",
+          "price": 80
+        },
+        {
+          "label": "Parmesan",
+          "price": 90
+        },
+        {
+          "label": "Roasted Chicken",
+          "price": 105
+        },
+        {
+          "label": "Prawns",
+          "price": 200
+        }
+      ],
+      "available": true,
+      "sort": 77
+    },
+    {
+      "id": "i079",
+      "category": "sweettoast",
+      "name": "Apple & Maple",
+      "price": 325,
+      "desc": "Brioche with fresh apple & maple syrup",
+      "veg": true,
+      "art": "frenchtoast",
+      "image": "img/i079.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Vanilla Ice Cream",
+          "price": 35
+        }
+      ],
+      "available": true,
+      "sort": 78
+    },
+    {
+      "id": "i080",
+      "category": "sweettoast",
+      "name": "Lotus Biscoff",
+      "price": 330,
+      "desc": "Brioche with Biscoff & caramelised banana",
+      "veg": true,
+      "art": "frenchtoast",
+      "image": "img/i080.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Vanilla Ice Cream",
+          "price": 35
+        }
+      ],
+      "available": true,
+      "sort": 79
+    },
+    {
+      "id": "i081",
+      "category": "sweettoast",
+      "name": "Nutella French Toast",
+      "price": 330,
+      "desc": "Thick French toast topped with Nutella",
+      "veg": true,
+      "art": "frenchtoast",
+      "image": "img/i081.jpg",
+      "options": [],
+      "addons": [
+        {
+          "label": "Vanilla Ice Cream",
+          "price": 35
+        }
+      ],
+      "available": true,
+      "sort": 80
+    },
+    {
+      "id": "i082",
+      "category": "dessert",
+      "name": "Rich Chocolate Pastry",
+      "price": 250,
+      "desc": "Chocolate sponge layered with velvety chocolate cream",
+      "veg": true,
+      "art": "cake",
+      "image": "img/i082.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 81
+    },
+    {
+      "id": "i083",
+      "category": "dessert",
+      "name": "Tiramisu",
+      "price": 350,
+      "desc": "Espresso sponge, mascarpone & cocoa dust",
+      "veg": true,
+      "art": "cake",
+      "image": "img/i083.jpg",
+      "options": [],
+      "addons": [],
+      "available": true,
+      "sort": 82
+    }
+  ],
+  "orders": [
+    {
+      "id": "bc54c108b956",
+      "num": 2,
+      "day": "2026-08-25",
+      "table": "3",
+      "sessionId": "952a7a8dc87e7b52a2",
+      "customerName": "kartik",
+      "phone": "",
+      "note": "",
+      "items": [
+        {
+          "itemId": "i013",
+          "name": "Gloomy Myst",
+          "veg": true,
+          "qty": 1,
+          "basePrice": 230,
+          "options": [
+            {
+              "group": "Hot or iced",
+              "label": "Hot",
+              "price": 0
+            }
+          ],
+          "addons": [],
+          "unitPrice": 230,
+          "lineTotal": 230,
+          "note": ""
+        },
+        {
+          "itemId": "i015",
+          "name": "Iced Latte",
+          "veg": true,
+          "qty": 1,
+          "basePrice": 215,
+          "options": [],
+          "addons": [],
+          "unitPrice": 215,
+          "lineTotal": 215,
+          "note": ""
+        },
+        {
+          "itemId": "i016",
+          "name": "Iced Mocha",
+          "veg": true,
+          "qty": 1,
+          "basePrice": 235,
+          "options": [],
+          "addons": [],
+          "unitPrice": 235,
+          "lineTotal": 235,
+          "note": ""
+        }
+      ],
+      "subtotal": 680,
+      "service": 0,
+      "tax": 34,
+      "taxPercent": 5,
+      "servicePercent": 0,
+      "total": 714,
+      "status": "completed",
+      "paid": false,
+      "paymentMode": "",
+      "placedAt": 1787660997182,
+      "updatedAt": 1787661010349
+    },
+    {
+      "id": "9190ca1cb485",
+      "num": 1,
+      "day": "2026-08-25",
+      "table": "3",
+      "sessionId": "952a7a8dc87e7b52a2",
+      "customerName": "kartik",
+      "phone": "",
+      "note": "",
+      "items": [
+        {
+          "itemId": "i009",
+          "name": "Long Black",
+          "veg": true,
+          "qty": 1,
+          "basePrice": 160,
+          "options": [],
+          "addons": [],
+          "unitPrice": 160,
+          "lineTotal": 160,
+          "note": ""
+        },
+        {
+          "itemId": "i010",
+          "name": "Cortado",
+          "veg": true,
+          "qty": 1,
+          "basePrice": 160,
+          "options": [],
+          "addons": [],
+          "unitPrice": 160,
+          "lineTotal": 160,
+          "note": ""
+        },
+        {
+          "itemId": "i011",
+          "name": "Dark Chocolate Mocha",
+          "veg": true,
+          "qty": 1,
+          "basePrice": 240,
+          "options": [],
+          "addons": [],
+          "unitPrice": 240,
+          "lineTotal": 240,
+          "note": ""
+        }
+      ],
+      "subtotal": 560,
+      "service": 0,
+      "tax": 28,
+      "taxPercent": 5,
+      "servicePercent": 0,
+      "total": 588,
+      "status": "preparing",
+      "paid": false,
+      "paymentMode": "",
+      "placedAt": 1787660983128,
+      "updatedAt": 1787661012398
+    }
+  ],
+  "sessions": {
+    "952a7a8dc87e7b52a2": {
+      "id": "952a7a8dc87e7b52a2",
+      "table": "3",
+      "startedAt": 1787660445679,
+      "expiresAt": 1787662245679,
+      "orderIds": [
+        "9190ca1cb485",
+        "bc54c108b956"
+      ]
+    }
+  },
+  "counters": {
+    "day": "2026-08-25",
+    "seq": 2
+  }
+}

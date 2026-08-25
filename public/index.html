@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="theme-color" content="#14503C">
+<title>Tangerrine — Order at your table</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23E07B39'/%3E%3C/svg%3E">
+<style>
+  body { background: var(--paper); }
+
+  /* ------------------------------ start screen ------------------------ */
+  #start {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: clamp(.75rem, 3.5vw, 2.4rem);
+    padding-bottom: calc(clamp(.75rem, 3.5vw, 2.4rem) + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(120% 58% at 10% 0%, rgba(169, 200, 177, .6), transparent 58%),
+      radial-gradient(95% 55% at 100% 100%, rgba(251, 230, 212, .85), transparent 60%),
+      linear-gradient(170deg, var(--paper) 32%, var(--paper-2));
+  }
+  /* the faint grain of a paper menu, laid over the whole screen */
+  #start::before {
+    content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(20, 80, 60, .055) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .start-wrap {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 980px;
+    display: grid;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  @media (min-width: 900px) { .start-wrap { grid-template-columns: 1fr 1fr; } }
+
+  /* --- the cafe, so people can see where they are before they order --- */
+  .start-scene { position: relative; min-height: 178px; overflow: hidden; }
+  @media (min-width: 900px) { .start-scene { min-height: 100%; } }
+  .start-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .start-veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(13,58,43,.12) 0%, rgba(13,58,43,.52) 52%, rgba(13,58,43,.9) 100%);
+  }
+  .start-words { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.1rem 1.25rem 1.2rem; }
+  .start-words .mark { font-size: clamp(1.85rem, 6.5vw, 2.5rem); color: var(--butter); }
+  .start-words .tag { color: rgba(251,243,180,.9); font-size: .9rem; font-weight: 600; margin: .18rem 0 0; }
+  .start-perks { display: none; }
+  @media (min-width: 900px) {
+    .start-perks { display: grid; gap: .48rem; margin: 1.05rem 0 .1rem; }
+    .start-perks li {
+      display: flex; align-items: center; gap: .55rem;
+      font-size: .84rem; font-weight: 600; color: rgba(251,243,180,.92);
+    }
+    .start-perks svg { width: 15px; height: 15px; flex: none; color: #7BE0A6; }
+  }
+
+  /* ------------------------------- the card --------------------------- */
+  .start-card { padding: clamp(1.2rem, 3.2vw, 2rem); display: flex; flex-direction: column; }
+  .start-eyebrow {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: .42rem;
+    background: var(--butter); border: 1px solid rgba(224,123,57,.28);
+    color: var(--tangerine-deep);
+    font-size: .66rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    padding: .34rem .72rem; border-radius: 999px; margin-bottom: .85rem;
+  }
+  .start-eyebrow svg { width: 14px; height: 14px; flex: none; }
+  .start-card h2 { font-size: clamp(1.15rem, 3.2vw, 1.42rem); margin-bottom: .25rem; color: var(--forest); }
+  .start-card .sub { font-size: .87rem; color: var(--forest-soft); margin: 0 0 1.2rem; line-height: 1.5; }
+
+  /* named apart from the order tracker's .step, which is a different thing */
+  .sfield { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: .75rem; }
+  .sfield-no {
+    width: 26px; height: 26px; border-radius: 50%; margin-top: .02rem;
+    display: grid; place-items: center;
+    background: var(--forest); color: var(--butter);
+    font-family: var(--display); font-size: .78rem; font-weight: 700;
+  }
+  .sfield label { display: block; font-size: .79rem; font-weight: 700; color: var(--forest); margin-bottom: .38rem; }
+  .sfield-rule { border: 0; border-top: 1.5px dashed var(--line); margin: 1.05rem 0; }
+
+  .table-hint { font-size: .73rem; color: var(--muted); font-weight: 600; margin: .6rem 0 .42rem; }
+  .table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: .4rem; }
+  .table-grid button {
+    aspect-ratio: 1; border-radius: 13px; padding: 0;
+    border: 1.5px solid var(--line); background: #fff;
+    display: grid; place-items: center;
+    font-weight: 700; font-size: .95rem; color: var(--forest);
+    transition: transform .12s ease, background .14s ease, border-color .14s ease, color .14s ease;
+  }
+  .table-grid button:hover { border-color: var(--tangerine); transform: translateY(-1px); }
+  .table-grid button[aria-pressed="true"] {
+    background: var(--forest); border-color: var(--forest); color: var(--butter);
+    box-shadow: 0 3px 10px rgba(13,58,43,.25);
+  }
+
+  .start-go {
+    margin-top: 1.3rem; padding: .95rem 1rem; font-size: 1rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  }
+  .start-go svg { width: 18px; height: 18px; flex: none; }
+  .timer-note {
+    display: flex; align-items: center; gap: .5rem; justify-content: center;
+    font-size: .79rem; color: var(--muted); font-weight: 600; margin: .85rem 0 0;
+  }
+  .timer-note b { color: var(--tangerine-deep); }
+
+  /* -------------------------------- header ---------------------------- */
+  #shell {
+    display: none; padding-bottom: 118px;
+    /* warm paper under everything: a faint grain, a wash of green at the top */
+    background:
+      radial-gradient(rgba(20, 80, 60, .05) 1px, transparent 1px) 0 0 / 20px 20px,
+      radial-gradient(140% 40% at 50% 0%, rgba(169, 200, 177, .28), transparent 55%),
+      linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+  }
+  header.top {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--forest);
+    color: var(--butter);
+    padding: calc(.7rem + env(safe-area-inset-top)) 1rem .1rem;
+  }
+  .top-row { display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
+  .top .mark { font-size: 1.2rem; flex: none; }
+
+  /* the wall clock: today's date and the time, ticking every second */
+  .now {
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column; align-items: center;
+    line-height: 1.12; text-align: center;
+  }
+  .now b { font-size: .92rem; font-weight: 700; color: var(--butter); white-space: nowrap; }
+  .now i {
+    font-style: normal; font-size: .64rem; font-weight: 700;
+    letter-spacing: .09em; text-transform: uppercase;
+    color: rgba(251,243,180,.6); white-space: nowrap;
+  }
+  /* only the very narrowest phones give up the date */
+  @media (max-width: 340px) { .now i { display: none; } }
+  .clock {
+    display: flex; align-items: center; gap: .42rem;
+    background: rgba(251,243,180,.15);
+    padding: .34rem .68rem; border-radius: 999px;
+    font-weight: 700; font-size: .88rem; letter-spacing: .01em;
+  }
+  .clock svg { width: 14px; height: 14px; flex: none; }
+  .clock.warn { background: var(--tangerine); color: #fff; animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge { 50% { transform: scale(1.05); } }
+  .drain { height: 3px; background: rgba(251,243,180,.2); margin: .62rem -1rem 0; }
+  .drain i { display: block; height: 100%; background: var(--butter); transition: width 1s linear; }
+  .drain.warn i { background: var(--tangerine); }
+
+  .table-tag {
+    display: flex; align-items: center; justify-content: space-between; gap: .7rem;
+    padding: .5rem .85rem;
+    background: var(--sage-pale);
+    font-size: .98rem; font-weight: 700; color: var(--forest);
+  }
+  .table-tag > span:first-child { padding-left: .15rem; }
+  .table-tag button {
+    background: rgba(255,255,255,.62);
+    border: 1.5px solid rgba(20,80,60,.18);
+    color: var(--forest);
+    font-weight: 700; font-size: .92rem;
+    padding: .5rem .95rem;
+    border-radius: 999px;
+    display: inline-flex; align-items: center; gap: .4rem;
+    transition: background .14s ease, border-color .14s ease;
+  }
+  .table-tag button:hover { background: #fff; border-color: var(--forest); }
+  .table-tag button svg { width: 16px; height: 16px; flex: none; }
+
+  /* a scalloped hem under the table bar, like the edge of a cafe awning */
+  .scallop {
+    height: 11px; margin-bottom: .1rem;
+    background: radial-gradient(circle at 50% 100%, transparent 8px, var(--sage-pale) 8.5px) repeat-x;
+    background-size: 17px 11px;
+  }
+
+  /* ------------------------------ cafe hero --------------------------- */
+  .hero {
+    padding: .9rem .85rem 1.1rem; max-width: 1500px; margin-inline: auto;
+    display: grid; gap: .9rem; align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .hero { padding: 1.2rem 1.6rem 1.3rem; gap: 1.35rem;
+            grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr); }
+  }
+  .hero-main { min-width: 0; }
+  .hero-shot {
+    position: relative; overflow: hidden;
+    border-radius: var(--r-xl);
+    aspect-ratio: 21 / 9; max-height: 300px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(20,80,60,.14);
+  }
+  /* on a wide screen it fills its column, so it lines up with the strip below
+     — must come after the base rule, a media query alone would not win */
+  @media (min-width: 1000px) {
+    .hero-shot { aspect-ratio: auto; height: 336px; max-height: none; }
+  }
+  .hero-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-veil {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(90deg, rgba(191,97,39,.2), transparent 55%),
+      linear-gradient(180deg, rgba(13,58,43,.08) 0%, rgba(13,58,43,.6) 50%, rgba(13,58,43,.9) 100%);
+  }
+  .hero-words {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 1rem 1.2rem 1.15rem;
+    color: var(--butter);
+  }
+  .hero-words h1 { font-size: clamp(1.5rem, 5.2vw, 2.2rem); color: var(--butter); }
+  .hero-words p { margin: .25rem 0 .5rem; font-size: .9rem; font-weight: 600; color: rgba(251,243,180,.88); }
+  .hero-words .hero-hi {
+    margin: 0 0 .2rem; font-size: .72rem; font-weight: 700;
+    letter-spacing: .13em; text-transform: uppercase; color: rgba(251,243,180,.92);
+    text-shadow: 0 1px 8px rgba(13,58,43,.65);
+  }
+  .hero-words .hero-hi:empty { display: none; }
+  .hero-open {
+    display: inline-flex; align-items: center; gap: .42rem;
+    font-size: .74rem; font-weight: 700; letter-spacing: .02em;
+    background: rgba(251,243,180,.16); border: 1px solid rgba(251,243,180,.28);
+    padding: .3rem .7rem; border-radius: 999px;
+  }
+  .hero-open::before {
+    content: ''; width: 7px; height: 7px; border-radius: 50%;
+    background: #7BE0A6; box-shadow: 0 0 0 0 rgba(123,224,166,.6);
+    animation: glow 2.6s ease-out infinite;
+  }
+  @keyframes glow { 70% { box-shadow: 0 0 0 8px rgba(123,224,166,0); } }
+  .hero-open.shut { background: rgba(224,123,57,.24); border-color: rgba(224,123,57,.5); }
+  .hero-open.shut::before { background: var(--tangerine); animation: none; box-shadow: none; }
+  .hero-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; margin-top: .5rem; }
+  .hero-strip img {
+    width: 100%; aspect-ratio: 3 / 2; object-fit: cover;
+    border-radius: var(--r); display: block;
+    border: 1px solid rgba(20,80,60,.12);
+    filter: saturate(.95);
+  }
+  @media (max-width: 560px) { .hero-strip { grid-template-columns: repeat(4, 1fr); gap: .35rem; } }
+
+  /* --------------------------- while you wait ------------------------- */
+  .funbox {
+    background: var(--butter);
+    border: 1px solid rgba(20,80,60,.14);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .fun-head {
+    display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+    width: 100%; padding: .85rem 1rem;
+    background: none; border: 0; color: var(--forest);
+    font-family: var(--display); font-weight: 700; font-size: 1rem;
+  }
+  .fun-title { display: inline-flex; align-items: center; gap: .5rem; }
+  .fun-title svg { width: 19px; height: 19px; color: var(--tangerine-deep); flex: none; }
+  .fun-chev { transition: transform .2s ease; color: var(--forest-soft); font-size: .8rem; }
+  .fun-head[aria-expanded="false"] .fun-chev { transform: rotate(-90deg); }
+  .fun-panel { padding: 0 .85rem .9rem; }
+  .fun-head[aria-expanded="false"] + .fun-panel { display: none; }
+
+  .fun-tabs { display: flex; gap: .3rem; margin-bottom: .7rem; }
+  .fun-tab {
+    flex: 1; padding: .42rem .3rem; border-radius: 999px;
+    border: 1.5px solid rgba(20,80,60,.16); background: rgba(255,255,255,.55);
+    font-weight: 700; font-size: .74rem; color: var(--forest-soft);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .fun-tab[aria-selected="true"] { background: var(--forest); border-color: var(--forest); color: var(--butter); }
+
+  .fun-stage { min-height: 216px; display: flex; flex-direction: column; gap: .6rem; }
+  .fun-note { font-size: .76rem; color: var(--forest-soft); font-weight: 600; display: flex; justify-content: space-between; gap: .6rem; }
+  .fun-note b { color: var(--tangerine-deep); }
+  .fun-again {
+    align-self: center; margin-top: .1rem;
+    background: var(--forest); color: var(--butter); border: 0;
+    border-radius: 999px; padding: .45rem 1rem; font-weight: 700; font-size: .8rem;
+  }
+  .fun-win { text-align: center; font-weight: 700; color: var(--forest); font-size: .9rem; padding: .3rem 0; }
+
+  /* one player / two players */
+  .fun-mode { display: flex; gap: .25rem; }
+  .fun-mode-btn {
+    flex: 1; padding: .3rem .4rem; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--line); background: #fff;
+    font-size: .72rem; font-weight: 700; color: var(--forest-soft);
+  }
+  .fun-mode-btn[aria-pressed="true"] {
+    background: var(--butter); border-color: var(--tangerine); color: var(--tangerine-deep);
+  }
+  .fun-dot { width: .6rem; height: .6rem; border-radius: 50%; display: inline-block; vertical-align: -1px; }
+  .fun-dot.p1 { background: var(--tangerine-deep); }
+  .fun-dot.p2 { background: var(--forest); }
+
+  /* dots and boxes */
+  .db-grid {
+    display: grid; margin: 0 auto; aspect-ratio: 1;
+    /* width, not max-width: an auto margin inside the flex column would
+       otherwise shrink these empty tracks to nothing */
+    width: min(100%, 268px);
+    grid-template-columns: 11px repeat(4, 1fr 11px);
+    grid-template-rows: 11px repeat(4, 1fr 11px);
+  }
+  .db-dot { width: 7px; height: 7px; border-radius: 50%; background: #A8BCB1; align-self: center; justify-self: center; }
+  .db-line { border: 0; padding: 0; border-radius: 3px; background: rgba(20, 80, 60, .13); position: relative; }
+  button.db-line { cursor: pointer; }
+  button.db-line:hover { background: rgba(20, 80, 60, .32); }
+  .db-h { height: 5px; align-self: center; }
+  .db-v { width: 5px; justify-self: center; }
+  .db-line.p1 { background: var(--tangerine-deep); }
+  .db-line.p2 { background: var(--forest); }
+  /* a fingertip is a lot wider than a 5px line */
+  button.db-h::before { content: ''; position: absolute; inset: -9px -2px; }
+  button.db-v::before { content: ''; position: absolute; inset: -2px -9px; }
+  .db-box { border-radius: 4px; }
+  .db-box.p1 { background: rgba(191, 97, 39, .22); }
+  .db-box.p2 { background: rgba(20, 80, 60, .2); }
+
+  /* snakes and ladders */
+  .sl-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px;
+    width: min(100%, 268px); margin: 0 auto; aspect-ratio: 1;
+  }
+  .sl-sq { position: relative; border-radius: 5px; background: rgba(255, 255, 255, .72); overflow: hidden; }
+  .sl-sq.alt { background: rgba(169, 200, 177, .3); }
+  .sl-sq.up { background: #DCEFE2; }
+  .sl-sq.down { background: #F7E2DC; }
+  .sl-sq i { position: absolute; top: 1px; left: 3px; font-style: normal; font-size: .52rem; font-weight: 700; color: var(--muted); }
+  .sl-sq u { position: absolute; bottom: 1px; right: 3px; text-decoration: none; font-size: .5rem; font-weight: 700; }
+  .sl-sq.up u { color: #2E7D4F; }
+  .sl-sq.down u { color: var(--berry); }
+  .sl-tok {
+    position: absolute; top: 55%; transform: translate(-50%, -50%);
+    width: 13px; height: 13px; border-radius: 50%; border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(13, 58, 43, .35);
+  }
+  .sl-tok.p1 { left: 38%; background: var(--tangerine-deep); }
+  .sl-tok.p2 { left: 62%; background: var(--forest); }
+  .sl-bar { display: flex; align-items: center; justify-content: center; gap: .6rem; }
+  .sl-roll {
+    border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--forest); color: var(--butter);
+    padding: .45rem 1.1rem; font-weight: 700; font-size: .82rem;
+  }
+  .sl-roll:disabled { opacity: .5; cursor: default; }
+  .sl-die {
+    width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+    background: #fff; border: 1.5px solid var(--line);
+    font-family: var(--display); font-weight: 700; font-size: 1rem; color: var(--forest);
+  }
+
+  /* tic-tac-toe */
+  .ttt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; width: min(100%, 230px); margin: 0 auto; }
+  .ttt-cell {
+    aspect-ratio: 1; border-radius: 10px; border: 1.5px solid rgba(20,80,60,.16);
+    background: rgba(255,255,255,.6); font-family: var(--display);
+    font-size: 1.5rem; font-weight: 700; color: var(--forest); line-height: 1;
+  }
+  .ttt-cell.o { color: var(--tangerine-deep); }
+  .ttt-cell.win { background: #DFF0E7; border-color: #2E7D4F; }
+
+  /* a hairline the observer can watch, to know when the chips have stuck */
+  #catsTop { height: 1px; margin-bottom: -1px; }
+  nav.cats {
+    /* --hdr is the sticky header's real height, measured in JS; without it the
+       first row of chips hides behind the header once the page scrolls */
+    position: sticky; top: var(--hdr, 0px); z-index: 35;
+    background: var(--paper);
+    padding: .7rem 1rem;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  nav.cats .rail {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    max-width: 100%;
+    max-height: 44vh;
+    overflow-y: auto;
+  }
+  nav.cats .rail .chip { flex: none; display: inline-flex; align-items: center; gap: .38rem; }
+  nav.cats .chip-ico { width: 15px; height: 15px; flex: none; }
+
+  /* Once it sticks to the top it folds down to a single line — seven rows of
+     chips over the food is no use to anyone. Tapping "All sections" opens it. */
+  nav.cats.stuck { box-shadow: 0 6px 18px rgba(13,58,43,.07); }
+  nav.cats.stuck .rail { max-height: 0; overflow: hidden; }
+  nav.cats.stuck.open .rail { max-height: 44vh; overflow-y: auto; margin-top: .6rem; }
+  .cats-toggle { display: none; }
+  nav.cats.stuck .cats-toggle {
+    margin-left: .1rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+    max-width: 11rem; padding: .44rem .8rem; border-radius: 999px;
+    border: 1.5px solid rgba(224,123,57,.3); background: var(--butter);
+    font-size: .78rem; font-weight: 700; color: var(--tangerine-deep);
+  }
+  nav.cats.stuck .cats-toggle span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ------------------------------- veg filter ------------------------- */
+  .diet-row { display: flex; align-items: center; gap: .42rem; flex-wrap: wrap; }
+  nav.cats:not(.stuck) .diet-row { margin-bottom: .6rem; }
+  .diet-btn {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .42rem .82rem; border-radius: 999px; cursor: pointer;
+    border: 1.5px solid var(--line); background: #fff;
+    font-size: .8rem; font-weight: 700; color: var(--forest-soft);
+    transition: background .14s ease, border-color .14s ease, color .14s ease;
+  }
+  .diet-btn:hover { border-color: var(--forest-soft); }
+  .diet-btn[data-diet="veg"][aria-pressed="true"] { background: #DFF0E7; border-color: #2E7D4F; color: #1F6B45; }
+  .diet-btn[data-diet="non"][aria-pressed="true"] { background: #F7E4DC; border-color: #9C4A2F; color: #8B3F26; }
+  .diet-count { margin-left: auto; font-size: .74rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  @media (max-width: 560px) { .diet-count { display: none; } }
+  @media (max-width: 560px) { nav.cats.stuck .cats-toggle { margin-left: auto; } }
+  .cats-toggle svg { width: 12px; height: 12px; flex: none; transition: transform .2s ease; }
+  nav.cats.open .cats-toggle svg { transform: rotate(180deg); }
+
+  /* -------------------------------- menu ------------------------------ */
+  main { padding: 1rem .85rem 0; max-width: 1500px; margin-inline: auto; }
+  @media (min-width: 1000px) { main { padding: 1.4rem 1.6rem 0; } }
+  .section { margin-bottom: 1.6rem; }
+  /* a printed-menu ornament between courses */
+  .section + .section::before {
+    content: '— ❋ —';
+    display: block; text-align: center;
+    font-size: .95rem; line-height: 1; letter-spacing: .3em; color: var(--sage);
+    margin: .3rem 0 1.8rem;
+  }
+  .section-head {
+    display: flex; align-items: center; gap: .7rem;
+    padding: 0 .1rem .9rem;
+  }
+  .section-icon {
+    width: 40px; height: 40px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(155deg, var(--tangerine-pale), var(--butter));
+    border: 1px solid rgba(224,123,57,.25);
+  }
+  .section-icon svg { width: 22px; height: 22px; color: var(--tangerine-deep); }
+  .section-head-text { display: flex; flex-direction: column; gap: .1rem; }
+  .section-head h2 { font-size: 1.22rem; color: var(--forest); line-height: 1.15; }
+  .section-count { font-size: .76rem; color: var(--muted); font-weight: 700; }
+  .section-rule { flex: 1; height: 0; border-top: 1.5px dashed var(--line); margin-left: .2rem; }
+  .section-head .eyebrow { font-size: .68rem; letter-spacing: .13em; text-transform: uppercase; color: var(--sage); font-weight: 700; }
+  .section-note { font-size: .8rem; color: var(--muted); padding: 0 .1rem .8rem; margin-top: -1.1rem; font-weight: 600; }
+
+  .card-panel {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  @media (min-width: 700px)  { .card-panel { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1000px) { .card-panel { grid-template-columns: repeat(4, 1fr); gap: 1.35rem; } }
+
+  .dish {
+    display: flex; flex-direction: column;
+    background: #fff;
+    border-radius: var(--r-lg);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgba(13,58,43,.05), 0 7px 18px rgba(13,58,43,.06);
+    overflow: hidden;
+    width: 100%; text-align: left; padding: 0;
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .dish:hover {
+    transform: translateY(-3px); box-shadow: var(--shadow);
+    border-color: rgba(224,123,57,.35);
+  }
+  /* a slow push in on the photo — the dish feels alive under the finger */
+  .dish .art-frame > * { transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
+  .dish:hover .art-frame > * { transform: scale(1.05); }
+  .dish-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .35rem; padding: .9rem 1rem 1rem; }
+  .dish-name {
+    font-family: var(--display); font-weight: 700; font-size: 1.06rem;
+    color: var(--forest); line-height: 1.25;
+  }
+  .dish-desc {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    font-size: .84rem; color: var(--forest-soft); line-height: 1.45;
+  }
+  .dish-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-top: auto; padding-top: .7rem; }
+  .dish-price { font-weight: 700; font-size: 1.1rem; color: var(--forest); }
+  .dish-price .opts { display: block; font-size: .68rem; font-weight: 600; color: var(--muted); }
+
+  .dish-art { position: relative; width: 100%; aspect-ratio: 4 / 3; flex: none; overflow: hidden; }
+  .dish-art .art-frame { width: 100%; height: 100%; border-radius: 0; background: var(--butter); }
+  .dish-art .art-frame svg { color: var(--forest); opacity: .85; }
+  .dish-diet-badge {
+    position: absolute; top: .6rem; left: .6rem; z-index: 2;
+    width: 26px; height: 26px; border-radius: 7px;
+    background: #fff; display: grid; place-items: center;
+    box-shadow: 0 1px 5px rgba(13,58,43,.22);
+  }
+  .dish-off-overlay {
+    position: absolute; inset: 0; z-index: 2;
+    display: grid; place-items: center; text-align: center; padding: .5rem;
+    background: rgba(20,80,60,.55); color: #fff;
+    font-size: .74rem; font-weight: 700;
+  }
+  .adder {
+    display: flex; align-items: center; justify-content: center;
+    background: var(--tangerine); color: #fff;
+    border: 1.5px solid var(--tangerine);
+    border-radius: 999px; flex: none;
+    font-weight: 700; font-size: .88rem;
+    padding: .46rem 1.1rem; line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(224,123,57,.3);
+  }
+  .dish:hover .adder { background: var(--tangerine-deep); border-color: var(--tangerine-deep); }
+  .adder.on { padding: .34rem .34rem; gap: .12rem; }
+  .adder.on span { min-width: 22px; text-align: center; font-size: .9rem; }
+  .adder.on i { display: grid; place-items: center; width: 26px; height: 24px; font-style: normal; font-size: 1.1rem; border-radius: 999px; }
+  .adder.on i:hover { background: rgba(255,255,255,.22); }
+  .dish.off { opacity: .7; }
+
+  /* -------------------------------- cart bar -------------------------- */
+  .cartbar {
+    position: fixed; z-index: 45;
+    left: .8rem; right: .8rem;
+    bottom: calc(.8rem + env(safe-area-inset-bottom));
+    background: var(--tangerine);
+    color: #fff;
+    border-radius: 999px;
+    padding: .82rem 1.15rem;
+    display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+    box-shadow: 0 8px 26px rgba(191,97,39,.42);
+    transform: translateY(140%);
+    transition: transform .3s cubic-bezier(.22,1,.36,1);
+    border: 0; font-weight: 700;
+  }
+  .cartbar.show { transform: translateY(0); }
+  .cartbar .lead { font-size: .84rem; opacity: .92; font-weight: 600; }
+  .cartbar .amt { font-size: 1.05rem; }
+  .cartbar .go { display: flex; align-items: center; gap: .35rem; font-size: .95rem; }
+
+  /* ------------------------------ cart sheet -------------------------- */
+  .line { display: flex; gap: .8rem; padding: .85rem 0; border-bottom: 1px dashed var(--line); align-items: flex-start; }
+  .line:last-of-type { border-bottom: 0; }
+  .line-edit {
+    flex: 1; min-width: 0; display: flex; gap: .8rem; align-items: flex-start;
+    background: none; border: 0; padding: .2rem; margin: -.2rem; text-align: left;
+    border-radius: var(--r-sm); transition: background .14s ease;
+  }
+  .line-edit:hover { background: var(--sage-pale); }
+  .line-change {
+    display: inline-block; margin-top: .3rem;
+    font-size: .72rem; font-weight: 700; color: var(--tangerine-deep);
+  }
+  .line-change::after { content: ' ›'; }
+  .line-info { flex: 1; min-width: 0; }
+  .line-name { font-weight: 700; font-size: .96rem; display: flex; gap: .4rem; align-items: center; }
+  .line-meta { display: block; font-size: .78rem; color: var(--muted); margin-top: .2rem; line-height: 1.45; }
+  .line-note { display: block; font-size: .78rem; color: var(--tangerine-deep); margin-top: .2rem; font-weight: 600; }
+  .line-right { text-align: right; display: grid; gap: .45rem; justify-items: end; }
+  .stepper {
+    display: inline-flex; align-items: center; gap: .1rem;
+    border: 1.5px solid var(--line); border-radius: 999px; padding: .12rem;
+  }
+  .stepper button { width: 26px; height: 24px; border: 0; background: none; border-radius: 999px; font-size: 1.05rem; line-height: 1; color: var(--forest); }
+  .stepper button:hover { background: var(--sage-pale); }
+  .stepper span { min-width: 20px; text-align: center; font-weight: 700; font-size: .88rem; }
+
+  .totals { margin-top: .4rem; padding-top: .8rem; border-top: 1.5px solid var(--line); display: grid; gap: .45rem; }
+  .totals div { display: flex; justify-content: space-between; font-size: .89rem; color: var(--forest-soft); font-weight: 600; }
+  .totals .grand { font-size: 1.12rem; font-weight: 700; color: var(--forest); padding-top: .5rem; border-top: 1px dashed var(--line); margin-top: .2rem; }
+
+  /* --------------------------- item detail sheet ---------------------- */
+  .detail-art { height: 148px; border-radius: var(--r-lg); background: var(--butter); display: grid; place-items: center; margin-bottom: .95rem; overflow: hidden; }
+  .detail-art svg { width: 118px; height: 118px; color: var(--forest); }
+  .detail-art img { width: 100%; height: 100%; object-fit: cover; }
+  .opt-group { margin-top: 1.05rem; }
+  .opt-group h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: var(--sage); margin-bottom: .5rem; font-family: var(--body); font-weight: 700; }
+  .opt {
+    display: flex; align-items: center; gap: .7rem;
+    padding: .68rem .85rem; border: 1.5px solid var(--line); border-radius: var(--r-sm);
+    margin-bottom: .42rem; font-weight: 600; font-size: .92rem; background: #fff;
+    cursor: pointer; transition: all .14s ease;
+  }
+  .opt:hover { border-color: var(--sage); }
+  .opt input { accent-color: var(--tangerine); width: 17px; height: 17px; flex: none; }
+  .opt.sel { border-color: var(--tangerine); background: var(--tangerine-pale); }
+  .opt .up { margin-left: auto; font-size: .84rem; color: var(--forest-soft); font-weight: 700; }
+
+  /* ------------------------------ my orders --------------------------- */
+  .order-card { background: #fff; border: 1px solid var(--line-soft); border-radius: var(--r-lg); padding: 1rem 1.05rem; margin-bottom: .8rem; box-shadow: var(--shadow-sm); }
+  .order-card .oc-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem; }
+  .order-card .num { font-family: var(--display); font-weight: 700; font-size: 1.02rem; }
+  .order-card ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .3rem; }
+  .order-card li { display: flex; justify-content: space-between; font-size: .87rem; gap: .8rem; }
+  .order-card li span:first-child { color: var(--forest-soft); }
+  .oc-total { margin-top: .7rem; padding-top: .6rem; border-top: 1px dashed var(--line); display: flex; justify-content: space-between; font-weight: 700; }
+
+  .track-label { font-size: .78rem; color: var(--muted); margin-top: .55rem; font-weight: 600; }
+
+  /* ---------------------- order progress + payment -------------------- */
+  .steps { display: flex; align-items: center; gap: .3rem; margin: .85rem 0 .95rem; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: .3rem; flex: none; width: 74px; }
+  .step .dot {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: .78rem; font-weight: 700;
+    background: var(--sage-pale); color: var(--muted);
+    border: 1.5px solid transparent;
+    transition: all .2s ease;
+  }
+  .step .lbl { font-size: .68rem; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.2; }
+  .step.done .dot { background: #2E7D4F; color: #fff; }
+  .step.done .lbl { color: var(--forest-soft); }
+  .step.now .dot {
+    background: var(--tangerine); color: #fff; border-color: var(--tangerine);
+    box-shadow: 0 0 0 0 rgba(224,123,57,.5); animation: pulse 2s ease-out infinite;
+  }
+  .step.now .lbl { color: var(--tangerine-deep); }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(224,123,57,0); } }
+  .step-bar { flex: 1; height: 2.5px; border-radius: 99px; background: var(--sage-pale); margin-top: -14px; }
+
+  .paybox {
+    margin-top: 1.1rem; padding: 1.1rem 1.15rem;
+    border-radius: var(--r-lg);
+    background: linear-gradient(150deg, var(--butter), var(--paper-2));
+    border: 1px solid rgba(224,123,57,.28);
+    box-shadow: var(--shadow-sm);
+  }
+  .paybox.settled { background: linear-gradient(150deg, #DFF0E7, var(--paper-2)); border-color: rgba(46,125,79,.3); }
+  .pay-top {
+    display: flex; align-items: baseline; justify-content: space-between;
+    margin-bottom: .85rem; font-weight: 700; color: var(--forest);
+  }
+  .pay-top span { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--forest-soft); }
+  .pay-top b { font-size: 1.5rem; font-family: var(--display); }
+  .pay-note { font-size: .76rem; color: var(--muted); margin: .5rem 0 0; text-align: center; line-height: 1.45; }
+
+  /* -------------------------------- expired --------------------------- */
+  #expired { display: none; min-height: 100dvh; place-items: center; padding: 2rem 1.5rem; text-align: center;
+    background: radial-gradient(80% 44% at 50% 0%, var(--sage-wall), transparent 66%), var(--paper); }
+  #expired .box { max-width: 340px; }
+  #expired .qricon { width: 74px; height: 74px; margin: 0 auto 1.1rem; color: var(--forest); }
+  #expired h1 { font-size: 1.55rem; margin-bottom: .5rem; }
+  #expired p { color: var(--forest-soft); font-size: .95rem; line-height: 1.55; margin: 0 0 1.4rem; }
+</style>
+</head>
+<body>
+
+<!-- ===================== start ===================== -->
+<section id="start">
+  <div class="start-wrap">
+
+    <div class="start-scene">
+      <img src="img/cafe/cafe3.jpg" alt="Inside the cafe" fetchpriority="high">
+      <div class="start-veil"></div>
+      <div class="start-words">
+        <h1 class="wordmark mark"><span class="dot"></span>Tangerrine</h1>
+        <p class="tag" id="startTag">Coffee, plants &amp; long mornings</p>
+        <ul class="start-perks">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Order without leaving your seat</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> No app, no queue at the counter</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> Watch it being made, right here</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="start-card">
+      <span class="start-eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10h2a2.5 2.5 0 0 1 0 5h-2"/><path d="M8 2v3M12 2v3"/></svg>
+        Welcome in
+      </span>
+      <h2>Let's get your table set up</h2>
+      <p class="sub">Two quick things, then the whole menu is yours.</p>
+
+      <div class="sfield">
+        <span class="sfield-no" aria-hidden="true">1</span>
+        <div>
+          <label for="nameInput">Your name</label>
+          <input class="input" id="nameInput" placeholder="e.g. Priya" maxlength="40" autocomplete="name">
+        </div>
+      </div>
+
+      <hr class="sfield-rule">
+
+      <div class="sfield">
+        <span class="sfield-no" aria-hidden="true">2</span>
+        <div>
+          <label for="tableInput">Your table</label>
+          <input class="input" id="tableInput" inputmode="numeric" placeholder="e.g. 7" autocomplete="off">
+          <p class="table-hint">or tap the number on your table</p>
+          <div class="table-grid" id="tableGrid"></div>
+        </div>
+      </div>
+
+      <button class="btn primary block start-go" id="startBtn">
+        <span>Start ordering</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </button>
+
+      <p class="timer-note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Your table stays open for <b id="startMins">30 minutes</b>
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===================== expired ===================== -->
+<section id="expired">
+  <div class="box">
+    <svg class="qricon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/>
+    </svg>
+    <h1>Your table has closed</h1>
+    <p>Ordering stays open for a short window after you scan. Scan the code on your table again to pick up where you left off — anything you already ordered is safely with the kitchen.</p>
+    <button class="btn primary block" onclick="location.reload()">Scan again / Reload</button>
+  </div>
+</section>
+
+<!-- ===================== shell ===================== -->
+<div id="shell">
+  <header class="top">
+    <div class="top-row">
+      <span class="wordmark mark"><span class="dot"></span>Tangerrine</span>
+      <span class="now" id="now">
+        <b class="tabular" id="nowTime">—</b>
+        <i id="nowDate"></i>
+      </span>
+      <span class="clock" id="clock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <b class="tabular" id="clockTime">30:00</b>
+      </span>
+    </div>
+    <div class="drain" id="drain"><i style="width:100%"></i></div>
+  </header>
+
+  <div class="table-tag">
+    <span>Table <b id="tableLabel">—</b></span>
+    <span style="display:flex;gap:.5rem;align-items:center">
+      <button type="button" id="ordersBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18l2.5-1.6L10 21l2-1.6L14 21l2.5-1.6L19 21V3z"/><path d="M9 8h6M9 12h6"/></svg>
+        My orders
+      </button>
+      <button type="button" id="changeTable">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M6 7v13M18 7v13M3 20h18M8 3h8l1 4H7z"/></svg>
+        Change table
+      </button>
+    </span>
+  </div>
+  <div class="scallop" aria-hidden="true"></div>
+
+  <!-- a look around the cafe, and something to do while the food comes -->
+  <section class="hero" id="hero">
+    <div class="hero-main">
+      <div class="hero-shot">
+        <img src="img/cafe/cafe2.jpg" alt="Inside the cafe" fetchpriority="high">
+        <div class="hero-veil"></div>
+        <div class="hero-words">
+          <p class="hero-hi" id="heroHi"></p>
+          <h1 class="wordmark"><span class="dot"></span><span data-name>Tangerrine</span></h1>
+          <p id="heroTag">Coffee, plants &amp; long mornings</p>
+          <span class="hero-open" id="heroOpen">Kitchen is open · order from your table</span>
+        </div>
+      </div>
+      <div class="hero-strip">
+        <img src="img/cafe/cafe1.jpg" alt="By the windows" loading="lazy">
+        <img src="img/cafe/cafe3.jpg" alt="The bar" loading="lazy">
+        <img src="img/cafe/cafe4.jpg" alt="Corner seating" loading="lazy">
+        <img src="img/cafe/cafe5.jpg" alt="Coffee on the table" loading="lazy">
+      </div>
+    </div>
+
+    <aside class="funbox" id="funbox">
+      <button class="fun-head" id="funHead" aria-expanded="true" aria-controls="funPanel">
+        <span class="fun-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 12h4M9 10v4M16 11h.01M18.5 13.5h.01"/>
+          </svg>
+          While you wait
+        </span>
+        <span class="fun-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="fun-panel" id="funPanel">
+        <div class="fun-tabs" role="tablist">
+          <button class="fun-tab" role="tab" data-game="boxes"  aria-selected="true">Boxes</button>
+          <button class="fun-tab" role="tab" data-game="snakes" aria-selected="false">Snakes</button>
+          <button class="fun-tab" role="tab" data-game="tictac" aria-selected="false">Tic-tac-toe</button>
+        </div>
+        <div class="fun-stage" id="funStage"></div>
+      </div>
+    </aside>
+  </section>
+
+  <div id="catsTop" aria-hidden="true"></div>
+  <nav class="cats" id="catsNav">
+    <div class="diet-row" id="dietRow" role="group" aria-label="Show veg or non-veg only">
+      <button type="button" class="diet-btn" data-diet="veg" aria-pressed="false">
+        <span class="diet" aria-hidden="true"></span>Veg
+      </button>
+      <button type="button" class="diet-btn" data-diet="non" aria-pressed="false">
+        <span class="diet non" aria-hidden="true"></span>Non-veg
+      </button>
+      <span class="diet-count" id="dietCount"></span>
+      <button type="button" class="cats-toggle" id="catsToggle" aria-expanded="false" aria-controls="cats">
+        <span>All sections</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="rail" id="cats" role="tablist"></div>
+  </nav>
+
+  <main id="menu"></main>
+
+  <button class="cartbar" id="cartbar" type="button">
+    <span style="text-align:left">
+      <span class="lead" id="cartCount">0 items</span><br>
+      <span class="amt tabular" id="cartTotal">₹0</span>
+    </span>
+    <span class="go">Review order
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </span>
+  </button>
+</div>
+
+<!-- ===================== sheets ===================== -->
+<div class="scrim" id="scrim"></div>
+
+<div class="sheet" id="itemSheet" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="sheet-body" id="itemBody"></div>
+  <div class="sheet-foot" id="itemFoot"></div>
+</div>
+
+<div class="sheet" id="cartSheet" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="sheet-body" id="cartBody"></div>
+  <div class="sheet-foot" id="cartFoot"></div>
+</div>
+
+<div class="sheet" id="ordersSheet" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="sheet-body" id="ordersBody"></div>
+  <div class="sheet-foot">
+    <button class="btn ghost block" data-close>Back to the menu</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="art.js"></script>
+<script src="app.js"></script>
+<script>
+/* ==================================================================
+   Guest ordering
+   ================================================================== */
+
+const SKEY = 'tg_session';
+let S = { settings: {}, categories: [], menu: [], session: null };
+let cart = [];          // { key, itemId, qty, options[], addons[], note }
+let ticker = null;
+let myOrders = [];
+
+const scrim = $('#scrim');
+const sheets = { item: $('#itemSheet'), cart: $('#cartSheet'), orders: $('#ordersSheet') };
+const byId = id => S.menu.find(m => m.id === id);
+
+/* ------------------------------ boot ------------------------------ */
+
+(async function boot() {
+  const url = new URL(location.href);
+  const qrTable = url.searchParams.get('table') || url.searchParams.get('t');
+  const saved = localStorage.getItem(SKEY);
+
+  let data;
+  try {
+    data = await api('/api/bootstrap' + (saved ? '?session=' + encodeURIComponent(saved) : ''));
+  } catch (e) {
+    document.body.innerHTML = '<div class="empty" style="padding-top:22vh"><h3>We can\u2019t reach the kitchen</h3>' +
+      '<p>Check that you\u2019re on the cafe Wi\u2011Fi, then reload this page.</p></div>';
+    return;
+  }
+
+  S.settings = data.settings;
+  S.categories = data.categories;
+  S.menu = data.menu;
+  document.title = `${S.settings.cafeName} — Order at your table`;
+  $$('.mark').forEach(el => el.lastChild.textContent = S.settings.cafeName);
+  $$('[data-name]').forEach(el => el.textContent = S.settings.cafeName);
+  $('#startTag').textContent = S.settings.tagline || '';
+  $('#heroTag').textContent = S.settings.tagline || '';
+  $('#startMins').textContent = S.settings.sessionMinutes + ' minutes';
+  if (!S.settings.acceptingOrders) {
+    const ho = $('#heroOpen');
+    ho.textContent = S.settings.closedMessage || 'Not taking orders right now';
+    ho.classList.add('shut');
+  }
+
+  cart = loadCart();
+
+  if (data.session) { S.session = data.session; return enterMenu(); }
+
+  localStorage.removeItem(SKEY);
+  if (saved && data.sessionReason === 'expired') return showExpired();
+
+  buildTableGrid(qrTable);
+  if (qrTable) { $('#tableInput').value = qrTable; }
+  $('#nameInput').value = localStorage.getItem('tg_name') || '';
+  $('#start').style.display = 'grid';
+})();
+
+function showExpired() {
+  $('#start').style.display = 'none';
+  $('#shell').style.display = 'none';
+  $('#expired').style.display = 'grid';
+  clearInterval(ticker);
+}
+
+/* --------------------------- start screen --------------------------- */
+
+function buildTableGrid(pre) {
+  const grid = $('#tableGrid');
+  const n = Math.min(S.settings.tableCount || 16, 40);
+  grid.innerHTML = Array.from({ length: n }, (_, i) =>
+    `<button type="button" data-t="${i + 1}" aria-pressed="${String(i + 1) === String(pre)}">${i + 1}</button>`).join('');
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button[data-t]');
+    if (!b) return;
+    $$('button', grid).forEach(x => x.setAttribute('aria-pressed', 'false'));
+    b.setAttribute('aria-pressed', 'true');
+    $('#tableInput').value = b.dataset.t;
+  });
+  $('#tableInput').addEventListener('input', () => {
+    const v = $('#tableInput').value.trim();
+    $$('button', grid).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.t === v)));
+  });
+}
+
+$('#startBtn').addEventListener('click', async () => {
+  const name = $('#nameInput').value.trim();
+  const table = $('#tableInput').value.trim();
+  if (!name) { toast('Tell us your name first', 'bad'); $('#nameInput').focus(); return; }
+  if (!table) { toast('Pick your table number first', 'bad'); $('#tableInput').focus(); return; }
+  localStorage.setItem('tg_name', name);
+  const btn = $('#startBtn');
+  const label = btn.querySelector('span');   // the arrow beside it has to survive
+  btn.disabled = true; label.textContent = 'Opening your table\u2026';
+  try {
+    const s = await api('/api/session', { method: 'POST', body: { table } });
+    localStorage.setItem(SKEY, s.id);
+    S.session = s;
+    enterMenu();
+  } catch (e) {
+    toast(e.message, 'bad');
+    btn.disabled = false; label.textContent = 'Start ordering';
+  }
+});
+
+/* ------------------------------- menu ------------------------------- */
+
+function enterMenu() {
+  $('#start').style.display = 'none';
+  $('#shell').style.display = 'block';
+  $('#tableLabel').textContent = S.session.table || '—';
+  greet();
+  renderCats();
+  watchCats();
+  renderMenu();
+  syncCart();
+  startTicker();
+  Fun.boot();
+  refreshMyOrders();
+  setInterval(refreshMyOrders, 15000);
+}
+
+/* A returning guest kept their name from last time — worth saying hello. */
+function greet() {
+  const first = (localStorage.getItem('tg_name') || '').trim().split(' ')[0];
+  if (!first) return;
+  const h = new Date().getHours();
+  const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  $('#heroHi').textContent = `${part}, ${first.slice(0, 18)}`;
+}
+
+function startTicker() {
+  clearInterval(ticker);
+  const total = (S.settings.sessionMinutes || 30) * 60000;
+  const tick = () => {
+    const left = S.session.expiresAt - Date.now();
+    if (left <= 0) { localStorage.removeItem(SKEY); return showExpired(); }
+    $('#clockTime').textContent = clock(left);
+    const now = new Date();
+    $('#nowTime').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    $('#nowDate').textContent = now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+    const pct = Math.max(0, Math.min(100, (left / total) * 100));
+    $('#drain').firstElementChild.style.width = pct + '%';
+    const warn = left < 5 * 60000;
+    $('#clock').classList.toggle('warn', warn);
+    $('#drain').classList.toggle('warn', warn);
+  };
+  tick();
+  ticker = setInterval(tick, 1000);
+}
+
+function renderCats() {
+  const groups = [...new Set(S.categories.map(c => c.group).filter(Boolean))];
+  $('#cats').innerHTML =
+    `<button class="chip" role="tab" aria-selected="true" data-cat="all">${artSvg('plate', 'chip-ico')}Everything</button>` +
+    S.categories.map(c => `<button class="chip" role="tab" aria-selected="false" data-cat="${c.id}">${artSvg(c.art, 'chip-ico')}${esc(c.name)}</button>`).join('');
+
+  $('#cats').addEventListener('click', e => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    $$('.chip', $('#cats')).forEach(x => x.setAttribute('aria-selected', 'false'));
+    b.setAttribute('aria-selected', 'true');
+    View.cat = b.dataset.cat;
+    renderMenu();
+    if (View.cat === 'all') window.scrollTo({ top: 0, behavior: 'smooth' });
+    closeCats();
+    syncCart();
+  });
+
+  /* Veg / Non-veg. Tapping the one that is already on clears it, so there is
+     no third "everything" button taking up room on a phone. */
+  $('#dietRow').addEventListener('click', e => {
+    const b = e.target.closest('.diet-btn');
+    if (!b) return;
+    View.diet = View.diet === b.dataset.diet ? 'all' : b.dataset.diet;
+    $$('.diet-btn').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.diet === View.diet)));
+    renderMenu();
+    syncCart();
+  });
+}
+
+/* The chip grid is welcome at the top of the page and in the way once it
+   sticks. Hide it while stuck; the button — which names the section you are
+   looking at — brings it back. */
+function setCatsOpen(open) {
+  $('#catsNav').classList.toggle('open', open);
+  const t = $('#catsToggle');
+  t.setAttribute('aria-expanded', String(open));
+  const cat = S.categories.find(c => c.id === View.cat);
+  t.querySelector('span').textContent = open ? 'Hide sections' : (cat ? cat.name : 'All sections');
+}
+const closeCats = () => setCatsOpen(false);
+
+let catsObs = null;
+
+function watchCats() {
+  const nav = $('#catsNav');
+  $('#catsToggle').onclick = () => setCatsOpen(!nav.classList.contains('open'));
+
+  const setup = () => {
+    const h = $('header.top').offsetHeight;
+    document.documentElement.style.setProperty('--hdr', h + 'px');
+    if (!('IntersectionObserver' in window)) return;   // then it simply never folds
+    if (catsObs) catsObs.disconnect();
+    catsObs = new IntersectionObserver(([e]) => {
+      nav.classList.toggle('stuck', !e.isIntersecting);
+      if (e.isIntersecting) closeCats();
+    }, { rootMargin: `-${h}px 0px 0px 0px`, threshold: 0 });
+    catsObs.observe($('#catsTop'));
+  };
+
+  setup();
+  let t;
+  window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(setup, 150); });
+}
+
+function priceLabel(m) {
+  const extra = (m.options || []).flatMap(g => g.choices || []).map(c => c.price).filter(p => p > 0);
+  if (!extra.length) return money(m.price);
+  return money(m.price) + `<span class="opts">+ options</span>`;
+}
+
+/* What the guest is looking at right now: one section or all of them, and
+   veg / non-veg / everything. Both filters apply together. */
+const View = { cat: 'all', diet: 'all' };
+
+function renderMenu() {
+  const cats = View.cat === 'all' ? S.categories : S.categories.filter(c => c.id === View.cat);
+  const suits = m => View.diet === 'all' || (View.diet === 'veg' ? !!m.veg : !m.veg);
+  let shown = 0;
+
+  $('#menu').innerHTML = cats.map(c => {
+    const items = S.menu.filter(m => m.category === c.id && suits(m));
+    if (!items.length) return '';
+    shown += items.length;
+    return `
+      <section class="section">
+        <div class="section-head">
+          <span class="section-icon">${artSvg(c.art)}</span>
+          <span class="section-head-text">
+            <h2>${esc(c.name)}</h2>
+            <span class="section-count">${items.length} dish${items.length === 1 ? '' : 'es'}</span>
+          </span>
+          ${c.group ? `<span class="eyebrow">${esc(c.group)}</span>` : ''}
+          <span class="section-rule"></span>
+        </div>
+        ${c.note ? `<p class="section-note">${esc(c.note)}</p>` : ''}
+        <div class="card-panel">
+          ${items.map(dishRow).join('')}
+        </div>
+      </section>`;
+  }).join('') || `<div class="empty">${artSvg('plate')}<h3>Nothing here yet</h3>
+      <p>${View.diet === 'veg' ? 'No veg dishes in this section — try another, or turn the Veg filter off.'
+        : View.diet === 'non' ? 'No non-veg dishes in this section — try another, or turn the Non-veg filter off.'
+        : 'Try another section.'}</p></div>`;
+
+  const label = View.diet === 'veg' ? 'veg dish' : View.diet === 'non' ? 'non-veg dish' : 'dish';
+  $('#dietCount').textContent = `${shown} ${label}${shown === 1 ? '' : 'es'}`;
+  setCatsOpen($('#catsNav').classList.contains('open'));   // keeps the button naming the section
+}
+
+function dishRow(m) {
+  const qty = cart.filter(l => l.itemId === m.id).reduce((s, l) => s + l.qty, 0);
+  const off = m.available === false;
+  const art = m.image
+    ? `<img src="${esc(m.image)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{innerHTML:'${artSvg(m.art).replace(/'/g, "\\'").replace(/"/g, '&quot;')}'}).firstChild)">`
+    : artSvg(m.art);
+  return `
+    <button class="dish${off ? ' off' : ''}" data-open="${m.id}" ${off ? 'disabled' : ''}>
+      <span class="dish-art">
+        <span class="art-frame">${art}</span>
+        <span class="dish-diet-badge"><span class="diet ${m.veg ? '' : 'non'}"></span></span>
+        ${off ? `<span class="dish-off-overlay">Not available today</span>` : ''}
+      </span>
+      <span class="dish-info">
+        <span class="dish-name">${esc(m.name)}</span>
+        ${m.desc ? `<span class="dish-desc">${esc(m.desc)}</span>` : ''}
+        <span class="dish-foot">
+          <span class="dish-price tabular">${priceLabel(m)}</span>
+          ${off ? '' : (qty
+            ? `<span class="adder on"><i data-dec="${m.id}">\u2212</i><span>${qty}</span><i data-inc="${m.id}">+</i></span>`
+            : `<span class="adder" data-add="${m.id}">Add${needsChoice(m) ? ' +' : ''}</span>`)}
+        </span>
+      </span>
+    </button>`;
+}
+
+/* Does this dish actually ask the guest something? If not, "Add" should just
+   add it — no point opening a panel with nothing to decide. */
+function needsChoice(m) {
+  return !!((m.options || []).length || (m.addons || []).length);
+}
+
+$('#menu').addEventListener('click', e => {
+  const dec = e.target.closest('[data-dec]');
+  const inc = e.target.closest('[data-inc]');
+  if (dec) { e.stopPropagation(); e.preventDefault(); bumpSimple(dec.dataset.dec, -1); return; }
+  if (inc) { e.stopPropagation(); e.preventDefault(); bumpSimple(inc.dataset.inc, +1); return; }
+
+  const add = e.target.closest('[data-add]');
+  if (add) {
+    e.stopPropagation(); e.preventDefault();
+    const m = byId(add.dataset.add);
+    if (m && !needsChoice(m)) return quickAdd(m.id);
+    return openItem(add.dataset.add);
+  }
+
+  // tapping the photo or the name opens the dish so you can read it properly
+  const row = e.target.closest('[data-open]');
+  if (row) openItem(row.dataset.open);
+});
+
+/* Straight into the cart, no panel. */
+function quickAdd(id) {
+  const m = byId(id);
+  if (!m || m.available === false) return;
+  const line = { itemId: id, qty: 1, options: [], addons: [], note: '' };
+  const found = cart.find(l => lineKey(l) === lineKey(line));
+  if (found) found.qty += 1;
+  else cart.push(line);
+  afterCartChange(id);
+  toast(m.name + ' added to your cart', 'good');
+}
+
+/* Quick +/- straight from the list: only safe when the item has no choices. */
+function bumpSimple(id, delta) {
+  const m = byId(id);
+  const lines = cart.filter(l => l.itemId === id);
+  if (delta > 0 && needsChoice(m)) return openItem(id);
+  if (lines.length > 1) return openCart();
+  const line = lines[0];
+  if (!line) return delta > 0 ? quickAdd(id) : undefined;
+  line.qty += delta;
+  if (line.qty <= 0) cart = cart.filter(l => l !== line);
+  afterCartChange(id);
+}
+
+function afterCartChange(touchedId) {
+  saveCart();
+  syncCart();
+  if (touchedId) {
+    const btn = $(`[data-open="${touchedId}"]`);
+    if (btn) btn.outerHTML = dishRow(byId(touchedId));
+  }
+}
+
+/* ---------------------------- item sheet ---------------------------- */
+
+let draft = null;
+
+/* editIndex set => we are editing a line that is already in the cart. */
+function openItem(id, editIndex) {
+  const m = byId(id);
+  if (!m || m.available === false) return;
+
+  const existing = editIndex != null ? cart[editIndex] : null;
+  draft = existing
+    ? {
+        itemId: existing.itemId,
+        qty: existing.qty,
+        options: (existing.options || []).map(o => ({ ...o })),
+        addons: (existing.addons || []).map(a => ({ ...a })),
+        note: existing.note || '',
+        editIndex
+      }
+    : {
+        itemId: id,
+        qty: 1,
+        options: (m.options || []).map(g => ({ group: g.name, label: (g.choices[0] || {}).label, price: (g.choices[0] || {}).price || 0 })),
+        addons: [],
+        note: '',
+        editIndex: null
+      };
+
+  drawItemSheet();
+  openSheet(sheets.item, scrim);
+}
+
+function drawItemSheet() {
+  const m = byId(draft.itemId);
+  const art = m.image ? `<img src="${esc(m.image)}" alt="">` : artSvg(m.art);
+  $('#itemBody').innerHTML = `
+    <div class="detail-art">${art}</div>
+    <h2 style="font-size:1.35rem;display:flex;align-items:center;gap:.5rem">
+      <span class="diet ${m.veg ? '' : 'non'}"></span>${esc(m.name)}
+    </h2>
+    ${m.desc ? `<p style="color:var(--forest-soft);font-size:.9rem;margin:.4rem 0 0;line-height:1.55">${esc(m.desc)}</p>` : ''}
+    <p class="tabular" style="font-weight:700;font-size:1.06rem;margin:.55rem 0 0">${money(m.price)}</p>
+
+    ${(m.options || []).map((g, gi) => `
+      <div class="opt-group">
+        <h4>${esc(g.name)}</h4>
+        ${(g.choices || []).map((c, ci) => {
+          const sel = draft.options[gi] && draft.options[gi].label === c.label;
+          return `<label class="opt ${sel ? 'sel' : ''}">
+            <input type="radio" name="g${gi}" data-g="${gi}" data-c="${ci}" ${sel ? 'checked' : ''}>
+            ${esc(c.label)}
+            ${c.price ? `<span class="up">+${money(c.price)}</span>` : ''}
+          </label>`;
+        }).join('')}
+      </div>`).join('')}
+
+    ${(m.addons || []).length ? `
+      <div class="opt-group">
+        <h4>Add something extra</h4>
+        ${m.addons.map((a, ai) => {
+          const sel = draft.addons.some(x => x.label === a.label);
+          return `<label class="opt ${sel ? 'sel' : ''}">
+            <input type="checkbox" data-a="${ai}" ${sel ? 'checked' : ''}>
+            ${esc(a.label)}
+            <span class="up">${a.price ? '+' + money(a.price) : 'free'}</span>
+          </label>`;
+        }).join('')}
+      </div>` : ''}
+
+    <div class="opt-group">
+      <h4>Anything we should know?</h4>
+      <textarea class="textarea" id="itemNote" placeholder="Less spicy, no onion, extra hot\u2026" maxlength="140">${esc(draft.note)}</textarea>
+    </div>`;
+
+  const unit = unitPrice();
+  $('#itemFoot').innerHTML = `
+    <div style="display:flex;gap:.8rem;align-items:center">
+      <span class="stepper" style="padding:.22rem">
+        <button type="button" id="qDec" aria-label="One less">\u2212</button>
+        <span class="tabular" id="qVal">${draft.qty}</span>
+        <button type="button" id="qInc" aria-label="One more">+</button>
+      </span>
+      <button class="btn primary" style="flex:1" id="addBtn">
+        ${draft.editIndex != null ? 'Save changes' : 'Add to cart'} · <span class="tabular">${money(unit * draft.qty)}</span>
+      </button>
+    </div>
+    ${draft.editIndex != null
+      ? `<button class="btn danger block" id="removeBtn" style="margin-top:.55rem">Remove from cart</button>`
+      : ''}`;
+
+  $('#qDec').onclick = () => { draft.qty = Math.max(1, draft.qty - 1); drawItemSheet(); };
+  $('#qInc').onclick = () => { draft.qty = Math.min(30, draft.qty + 1); drawItemSheet(); };
+  $('#addBtn').onclick = commitDraft;
+  $('#itemNote').oninput = e => { draft.note = e.target.value; };
+  const rm = $('#removeBtn');
+  if (rm) rm.onclick = () => {
+    const id = draft.itemId;
+    cart.splice(draft.editIndex, 1);
+    closeSheet(sheets.item, scrim);
+    afterCartChange(id);
+    if (cart.length) { drawCart(); openSheet(sheets.cart, scrim); }
+    toast('Removed from your cart');
+  };
+
+  /* onchange (not addEventListener): drawItemSheet re-runs on every tweak, and
+     stacked listeners would fire once per redraw — pushing an add-on several
+     times over and inflating the price. */
+  $('#itemBody').onchange = e => {
+    const t = e.target;
+    if (t.dataset.g !== undefined) {
+      const g = +t.dataset.g, c = +t.dataset.c;
+      const choice = m.options[g].choices[c];
+      draft.options[g] = { group: m.options[g].name, label: choice.label, price: choice.price || 0 };
+    } else if (t.dataset.a !== undefined) {
+      const a = m.addons[+t.dataset.a];
+      draft.addons = draft.addons.filter(x => x.label !== a.label);
+      if (t.checked) draft.addons.push({ label: a.label, price: a.price || 0 });
+    } else return;
+    draft.note = $('#itemNote').value;
+    drawItemSheet();
+  };
+}
+
+function unitPrice() {
+  const m = byId(draft.itemId);
+  return m.price + draft.options.reduce((s, o) => s + (o.price || 0), 0)
+                 + draft.addons.reduce((s, a) => s + (a.price || 0), 0);
+}
+
+function lineKey(l) {
+  return [l.itemId, ...l.options.map(o => o.label), ...l.addons.map(a => a.label).sort(), l.note].join('|');
+}
+
+function commitDraft() {
+  const editing = draft.editIndex != null;
+  const line = {
+    itemId: draft.itemId,
+    qty: draft.qty,
+    options: draft.options.map(o => ({ ...o })),
+    addons: draft.addons.map(a => ({ ...a })),
+    note: draft.note
+  };
+  const key = lineKey(line);
+
+  if (editing) {
+    cart[draft.editIndex] = line;
+    // if the edit made it identical to another line, fold the two together
+    const twin = cart.findIndex((l, i) => i !== draft.editIndex && lineKey(l) === key);
+    if (twin > -1) {
+      cart[twin].qty += line.qty;
+      cart.splice(draft.editIndex, 1);
+    }
+  } else {
+    const found = cart.find(l => lineKey(l) === key);
+    if (found) found.qty += line.qty;
+    else cart.push(line);
+  }
+
+  closeSheet(sheets.item, scrim);
+  afterCartChange(draft.itemId);
+
+  // editing came from the cart, so drop the guest back there
+  if (editing && cart.length) { drawCart(); openSheet(sheets.cart, scrim); }
+}
+
+/* ------------------------------- cart ------------------------------- */
+
+function saveCart() { localStorage.setItem('tg_cart', JSON.stringify(cart)); }
+function loadCart() { try { return JSON.parse(localStorage.getItem('tg_cart')) || []; } catch (_) { return []; } }
+
+function cartTotals() {
+  const subtotal = cart.reduce((s, l) => {
+    const m = byId(l.itemId);
+    if (!m) return s;
+    const unit = m.price + l.options.reduce((a, o) => a + (o.price || 0), 0) + l.addons.reduce((a, x) => a + (x.price || 0), 0);
+    return s + unit * l.qty;
+  }, 0);
+  const service = subtotal * (S.settings.serviceChargePercent || 0) / 100;
+  const tax = (subtotal + service) * (S.settings.taxPercent || 0) / 100;
+  return { subtotal, service, tax, total: subtotal + service + tax };
+}
+
+function syncCart() {
+  cart = cart.filter(l => byId(l.itemId));
+  const n = cart.reduce((s, l) => s + l.qty, 0);
+  const t = cartTotals();
+  $('#cartbar').classList.toggle('show', n > 0);
+  $('#cartCount').textContent = n === 1 ? '1 item' : `${n} items`;
+  $('#cartTotal').textContent = money(t.total);
+  saveCart();
+}
+
+$('#cartbar').onclick = openCart;
+
+function openCart() {
+  drawCart();
+  openSheet(sheets.cart, scrim);
+}
+
+function drawCart() {
+  if (!cart.length) {
+    $('#cartBody').innerHTML = `<div class="empty"><span class="art-frame">${artSvg('plate')}</span>
+      <h3>Nothing added yet</h3><p>Tap any dish on the menu to start building your order.</p></div>`;
+    $('#cartFoot').innerHTML = `<button class="btn ghost block" data-close>Back to the menu</button>`;
+    return;
+  }
+  const t = cartTotals();
+  $('#cartBody').innerHTML = `
+    <h2 style="font-size:1.3rem;margin:.2rem 0 .1rem">Your order</h2>
+    <p style="color:var(--muted);font-size:.85rem;margin:.15rem 0 .9rem">Table ${esc(S.session.table)} · check it over before you send it in</p>
+    ${cart.map((l, i) => {
+      const m = byId(l.itemId);
+      const unit = m.price + l.options.reduce((a, o) => a + (o.price || 0), 0) + l.addons.reduce((a, x) => a + (x.price || 0), 0);
+      const meta = [...l.options.map(o => o.label), ...l.addons.map(a => '+ ' + a.label)].join(' · ');
+      return `<div class="line">
+        <button type="button" class="line-edit" data-edit="${i}" aria-label="Edit ${esc(m.name)}">
+          <span class="art-frame" style="width:52px;height:52px">${m.image ? `<img src="${esc(m.image)}" alt="">` : artSvg(m.art)}</span>
+          <span class="line-info">
+            <span class="line-name"><span class="diet ${m.veg ? '' : 'non'}"></span>${esc(m.name)}</span>
+            ${meta ? `<span class="line-meta">${esc(meta)}</span>` : ''}
+            ${l.note ? `<span class="line-note">"${esc(l.note)}"</span>` : ''}
+            <span class="line-change">${needsChoice(m) || l.note ? 'Tap to change' : 'Tap to add a note'}</span>
+          </span>
+        </button>
+        <span class="line-right">
+          <span class="stepper">
+            <button type="button" data-i="${i}" data-d="-1" aria-label="One less">\u2212</button>
+            <span class="tabular">${l.qty}</span>
+            <button type="button" data-i="${i}" data-d="1" aria-label="One more">+</button>
+          </span>
+          <b class="tabular" style="font-size:.9rem">${money(unit * l.qty)}</b>
+        </span>
+      </div>`;
+    }).join('')}
+
+    <div class="totals tabular">
+      <div><span>Subtotal</span><span>${money(t.subtotal)}</span></div>
+      ${t.service ? `<div><span>Service charge (${S.settings.serviceChargePercent}%)</span><span>${money(t.service)}</span></div>` : ''}
+      ${t.tax ? `<div><span>${esc(S.settings.taxLabel || 'Tax')} (${S.settings.taxPercent}%)</span><span>${money(t.tax)}</span></div>` : ''}
+      <div class="grand"><span>Total</span><span>${money(t.total)}</span></div>
+    </div>
+
+    <div class="field" style="margin-top:1.2rem">
+      <label for="cName">Your name <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+      <input class="input" id="cName" placeholder="So we know who to look for" maxlength="40" value="${esc(localStorage.getItem('tg_name') || '')}">
+    </div>
+    <div class="field" style="margin-top:.8rem">
+      <label for="cNote">Note for the kitchen <span style="font-weight:500;color:var(--muted)">(optional)</span></label>
+      <textarea class="textarea" id="cNote" placeholder="Allergies, timing, anything else" maxlength="300"></textarea>
+    </div>`;
+
+  $('#cartFoot').innerHTML = `
+    <button class="btn primary block" id="placeBtn" style="padding:1rem">
+      Place order · <span class="tabular">${money(t.total)}</span>
+    </button>
+    <button class="btn ghost block" style="margin-top:.5rem" data-close>Add more items</button>`;
+
+  $('#cartBody').onclick = e => {
+    const edit = e.target.closest('[data-edit]');
+    if (edit) {
+      const i = +edit.dataset.edit;
+      closeSheet(sheets.cart, scrim);
+      return openItem(cart[i].itemId, i);
+    }
+    const b = e.target.closest('[data-i]');
+    if (!b) return;
+    const l = cart[+b.dataset.i];
+    l.qty += +b.dataset.d;
+    if (l.qty <= 0) cart.splice(+b.dataset.i, 1);
+    saveCart(); syncCart(); drawCart();
+    renderMenuKeepScroll();
+  };
+  $('#placeBtn').onclick = placeOrder;
+}
+
+function renderMenuKeepScroll() {
+  const y = window.scrollY;
+  renderMenu();
+  window.scrollTo(0, y);
+}
+
+/* ---------------------------- place order ---------------------------- */
+
+async function placeOrder() {
+  const btn = $('#placeBtn');
+  btn.disabled = true; btn.textContent = 'Sending to the kitchen\u2026';
+  const name = ($('#cName') || {}).value || '';
+  const note = ($('#cNote') || {}).value || '';
+  if (name) localStorage.setItem('tg_name', name);
+
+  try {
+    const order = await api('/api/orders', {
+      method: 'POST',
+      body: {
+        sessionId: S.session.id,
+        table: S.session.table,
+        customerName: name,
+        note,
+        items: cart.map(l => ({ itemId: l.itemId, qty: l.qty, options: l.options, addons: l.addons, note: l.note }))
+      }
+    });
+    cart = [];
+    saveCart(); syncCart();
+    closeSheet(sheets.cart, scrim);
+    renderMenuKeepScroll();
+    myOrders.unshift(order);
+    drawOrders();
+    openSheet(sheets.orders, scrim);
+    Chime.play();
+    toast('Order sent — the kitchen has it', 'good');
+  } catch (e) {
+    if (e.data && e.data.error === 'session') { localStorage.removeItem(SKEY); return showExpired(); }
+    toast(e.message, 'bad');
+    btn.disabled = false;
+    btn.innerHTML = 'Place order';
+  }
+}
+
+/* ---------------------------- my orders ---------------------------- */
+
+async function refreshMyOrders() {
+  if (!S.session) return;
+  try {
+    const r = await api('/api/my-orders?session=' + encodeURIComponent(S.session.id));
+    myOrders = r.orders || [];
+    if (sheets.orders.classList.contains('open')) drawOrders();
+  } catch (_) {}
+}
+
+/* Mirrors the counter's three stages: Just in -> Preparing -> Completed. */
+const STEPS = ['new', 'preparing', 'completed'];
+const STEP_TEXT = {
+  new: 'Sent to the kitchen',
+  preparing: 'Being made now',
+  completed: 'Served — enjoy!',
+  ready: 'Ready — on its way over',
+  served: 'At your table',
+  cancelled: 'Cancelled'
+};
+const STEP_LABEL = ['Order placed', 'Preparing', 'Served'];
+
+$('#ordersBtn').onclick = async () => { await refreshMyOrders(); drawOrders(); openSheet(sheets.orders, scrim); };
+
+function drawOrders() {
+  if (!myOrders.length) {
+    $('#ordersBody').innerHTML = `<div class="empty"><span class="art-frame">${artSvg('latte-cup')}</span>
+      <h3>No orders yet</h3><p>Once you send an order in, you can follow it right here.</p></div>`;
+    return;
+  }
+  const live = myOrders.filter(o => o.status !== 'cancelled');
+  const grand = live.reduce((s, o) => s + o.total, 0);
+  const due = live.filter(o => !o.paid).reduce((s, o) => s + o.total, 0);
+  const allPaid = live.length > 0 && due === 0;
+
+  $('#ordersBody').innerHTML = `
+    <h2 style="font-size:1.3rem;margin:.2rem 0 .1rem">Table ${esc(S.session.table)}</h2>
+    <p style="color:var(--muted);font-size:.85rem;margin:.15rem 0 1rem">
+      ${myOrders.length} order${myOrders.length > 1 ? 's' : ''} this visit · running bill <b class="tabular" style="color:var(--forest)">${money(grand)}</b>
+    </p>
+    ${live.map(o => {
+      const stage = { ready: 'preparing', served: 'completed' }[o.status] || o.status;
+      const idx = Math.max(0, STEPS.indexOf(stage));
+      return `<div class="order-card">
+        <div class="oc-top">
+          <span class="num">Order #${String(o.num).padStart(3, '0')}</span>
+          <span class="pill ${o.paid ? 'paid' : o.status}">${o.paid ? 'Paid' : esc(STEP_TEXT[o.status] || o.status)}</span>
+        </div>
+
+        <div class="steps">
+          ${STEP_LABEL.map((lbl, i) => `
+            <span class="step ${i < idx ? 'done' : i === idx ? 'now' : ''}">
+              <span class="dot">${i < idx ? '✓' : i + 1}</span>
+              <span class="lbl">${lbl}</span>
+            </span>`).join('<span class="step-bar"></span>')}
+        </div>
+
+        <ul class="tabular">
+          ${o.items.map(i => `<li><span>${i.qty} × ${esc(i.name)}${i.options.length ? ' <i style="opacity:.7;font-style:normal">(' + esc(i.options.map(x => x.label).join(', ')) + ')</i>' : ''}</span><span>${money(i.lineTotal)}</span></li>`).join('')}
+        </ul>
+        <div class="oc-total tabular"><span>Total incl. taxes</span><span>${money(o.total)}</span></div>
+        <div class="track-label">Placed ${hhmm(o.placedAt)}</div>
+      </div>`;
+    }).join('')}
+
+    ${live.length ? `
+      <div class="paybox ${allPaid ? 'settled' : ''}">
+        <div class="pay-top">
+          <span>${allPaid ? 'All settled' : 'Left to pay'}</span>
+          <b class="tabular">${money(allPaid ? grand : due)}</b>
+        </div>
+        ${allPaid
+          ? `<p class="pay-note">Thank you — your bill is fully paid.</p>`
+          : `${S.settings.upiId ? `
+              <a class="btn primary block" href="${esc(upiLink(due))}">Pay ${money(due)} by UPI</a>
+              <p class="pay-note">Opens GPay, PhonePe, Paytm or any UPI app on this phone.</p>` : ''}
+             <button class="btn ${S.settings.upiId ? 'ghost' : 'primary'} block" id="counterPay"${S.settings.upiId ? ' style="margin-top:.5rem"' : ''}>Pay at the counter</button>
+             <p class="pay-note">Cash and cards are taken at the counter, and our team marks it settled there.</p>`}
+      </div>` : ''}
+
+    <p style="text-align:center;color:var(--muted);font-size:.82rem;margin-top:1rem;line-height:1.5">
+      Ordered something by mistake? Just tell our team.
+    </p>`;
+
+  const cp = $('#counterPay');
+  if (cp) cp.onclick = () => toast('Our team will settle it for you at the counter', 'good');
+}
+
+/* UPI deep link — opens the guest's own payment app, so it needs no internet
+   of ours and no payment gateway. Only shown once an UPI ID is set. */
+function upiLink(amount) {
+  const s = S.settings;
+  return 'upi://pay?' + new URLSearchParams({
+    pa: s.upiId || '',
+    pn: s.cafeName || 'Cafe',
+    am: (Math.round(amount * 100) / 100).toFixed(2),
+    cu: 'INR',
+    tn: 'Table ' + (S.session.table || '') + ' bill'
+  }).toString();
+}
+
+/* ==================================================================
+   While you wait — small games to fill the space beside the photos.
+   All three can be played alone or by two people sharing the phone.
+   Purely local: no network, no scores leaving the phone.
+   ================================================================== */
+
+const GAMES = ['boxes', 'snakes', 'tictac'];
+
+const Fun = {
+  // an unknown name here means a retired game (or a fiddled key) — fall back
+  game: GAMES.includes(localStorage.getItem('tg_game')) ? localStorage.getItem('tg_game') : 'boxes',
+
+  boot() {
+    const head = $('#funHead');
+    // collapsed by default on a phone so the menu stays close to the top
+    const openByDefault = window.matchMedia('(min-width: 1000px)').matches;
+    const saved = localStorage.getItem('tg_fun_open');
+    let open = saved === null ? openByDefault : saved === '1';
+    const apply = () => {
+      head.setAttribute('aria-expanded', String(open));
+      localStorage.setItem('tg_fun_open', open ? '1' : '0');
+    };
+    apply();
+    head.onclick = () => { open = !open; apply(); if (open) Fun.paint(); };
+
+    $$('.fun-tab').forEach(b => b.onclick = () => {
+      Fun.game = b.dataset.game;
+      localStorage.setItem('tg_game', Fun.game);
+      Fun.paint();
+    });
+    if (open) Fun.paint();
+  },
+
+  paint() {
+    $$('.fun-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.game === Fun.game)));
+    ({ boxes: Fun.boxes, snakes: Fun.snakes, tictac: Fun.tictac }[Fun.game] || Fun.boxes)();
+  },
+
+  /* --- sharing the phone: every game remembers its own player count --- */
+  two(game) { return localStorage.getItem('tg_2p_' + game) === '1'; },
+
+  // whoever typed their name on the way in gets to be Player 1 by name
+  who(n) {
+    if (n === 2) return 'Player 2';
+    const me = (localStorage.getItem('tg_name') || '').trim().split(' ')[0];
+    return me ? me.slice(0, 12) : 'Player 1';
+  },
+
+  modeBar(game) {
+    const two = Fun.two(game);
+    return `<div class="fun-mode" role="group" aria-label="How many players">
+      <button class="fun-mode-btn" data-mode="1" aria-pressed="${!two}">1 player</button>
+      <button class="fun-mode-btn" data-mode="2" aria-pressed="${two}">2 players</button>
+    </div>`;
+  },
+
+  // switching player count starts a fresh game — half a board played one way
+  // makes no sense played the other
+  wireMode(stage, game) {
+    stage.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+      localStorage.setItem('tg_2p_' + game, b.dataset.mode === '2' ? '1' : '0');
+      Fun.paint();
+    });
+  },
+
+  /* --- a running series, so "play again" still means something --- */
+  series: {},
+  score(g) { return (Fun.series[g] = Fun.series[g] || [0, 0, 0]); },
+  tally(g) {
+    const s = Fun.score(g);
+    const names = Fun.two(g) ? [Fun.who(1), Fun.who(2)] : ['You', 'Cafe'];
+    return `<span>${esc(names[0])} <b>${s[1]}</b>\u2013<b>${s[2]}</b> ${esc(names[1])}</span>`;
+  },
+
+  /* --------------------------- dots and boxes -------------------------- */
+  boxes() {
+    const game = 'boxes', two = Fun.two(game);
+    const N = 4;                                    // 4x4 boxes, 5x5 dots
+    const H = Array.from({ length: N + 1 }, () => Array(N).fill(0));   // lines above/below
+    const V = Array.from({ length: N }, () => Array(N + 1).fill(0));   // lines left/right
+    const owner = Array.from({ length: N }, () => Array(N).fill(0));
+    let turn = 1, ended = false;
+    const stage = $('#funStage');
+
+    const sides = (r, c) => (H[r][c] ? 1 : 0) + (H[r + 1][c] ? 1 : 0) + (V[r][c] ? 1 : 0) + (V[r][c + 1] ? 1 : 0);
+    const boxesOf = m => {                          // the one or two boxes a line borders
+      if (m.k === 'h') return [m.r > 0 && [m.r - 1, m.c], m.r < N && [m.r, m.c]].filter(Boolean);
+      return [m.c > 0 && [m.r, m.c - 1], m.c < N && [m.r, m.c]].filter(Boolean);
+    };
+    const free = () => {
+      const out = [];
+      for (let r = 0; r <= N; r++) for (let c = 0; c < N; c++) if (!H[r][c]) out.push({ k: 'h', r, c });
+      for (let r = 0; r < N; r++) for (let c = 0; c <= N; c++) if (!V[r][c]) out.push({ k: 'v', r, c });
+      return out;
+    };
+    const tally = () => {
+      const s = [0, 0, 0];
+      owner.forEach(row => row.forEach(o => { if (o) s[o]++; }));
+      return s;
+    };
+
+    // claim every box this move just closed; closing one means you go again
+    const claim = () => {
+      let n = 0;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (!owner[r][c] && sides(r, c) === 4) { owner[r][c] = turn; n++; }
+      }
+      return n;
+    };
+
+    const finish = () => {
+      if (ended) return;
+      const s = tally();
+      if (s[1] + s[2] < N * N) return;
+      ended = true;
+      if (s[1] !== s[2]) Fun.score(game)[s[1] > s[2] ? 1 : 2]++;
+    };
+
+    const put = (m, who) => {
+      (m.k === 'h' ? H : V)[m.r][m.c] = who;
+      const got = claim();
+      finish();
+      if (!got) turn = turn === 1 ? 2 : 1;
+      return got;
+    };
+
+    // take a box if there is one going; otherwise keep off the lines that
+    // hand one over, and only give away a box when there is nothing else left
+    const aiMove = () => {
+      const moves = free();
+      if (!moves.length) return null;
+      const gain = m => boxesOf(m).filter(([r, c]) => sides(r, c) === 3).length;
+      const scoring = moves.filter(m => gain(m) > 0);
+      if (scoring.length) return scoring.sort((a, b) => gain(b) - gain(a))[0];
+      const safe = moves.filter(m => boxesOf(m).every(([r, c]) => sides(r, c) < 2));
+      const pool = safe.length ? safe : moves;
+      return pool[Math.floor(Math.random() * pool.length)];
+    };
+
+    const aiTurn = () => {
+      if (ended || turn !== 2) return;
+      const m = aiMove();
+      if (!m) return;
+      put(m, 2);
+      draw();
+      if (!ended && turn === 2) setTimeout(aiTurn, 300);
+    };
+
+    const note = () => {
+      const s = tally();
+      if (ended) {
+        const msg = s[1] === s[2] ? 'A draw'
+          : two ? Fun.who(s[1] > s[2] ? 1 : 2) + ' wins'
+          : s[1] > s[2] ? 'You win!' : 'The cafe wins this one';
+        return `<span>${esc(msg)} ${s[1]}\u2013${s[2]}</span>`;
+      }
+      const label = two ? Fun.who(turn) + '\u2019s line' : turn === 1 ? 'Your line' : 'Thinking\u2026';
+      return `<span><span class="fun-dot p${turn}"></span> ${esc(label)}</span>`;
+    };
+
+    const draw = () => {
+      const cells = [];
+      for (let row = 0; row <= 2 * N; row++) {
+        for (let col = 0; col <= 2 * N; col++) {
+          const onDotRow = row % 2 === 0, onDotCol = col % 2 === 0;
+          if (onDotRow && onDotCol) { cells.push('<span class="db-dot"></span>'); continue; }
+          if (onDotRow) {
+            const r = row / 2, c = (col - 1) / 2;
+            cells.push(H[r][c]
+              ? `<span class="db-line db-h p${H[r][c]}"></span>`
+              : `<button class="db-line db-h" data-k="h" data-r="${r}" data-c="${c}" aria-label="Draw this line"></button>`);
+          } else if (onDotCol) {
+            const r = (row - 1) / 2, c = col / 2;
+            cells.push(V[r][c]
+              ? `<span class="db-line db-v p${V[r][c]}"></span>`
+              : `<button class="db-line db-v" data-k="v" data-r="${r}" data-c="${c}" aria-label="Draw this line"></button>`);
+          } else {
+            const o = owner[(row - 1) / 2][(col - 1) / 2];
+            cells.push(`<span class="db-box${o ? ' p' + o : ''}"></span>`);
+          }
+        }
+      }
+
+      stage.innerHTML = `
+        ${Fun.modeBar(game)}
+        <div class="fun-note">${note()}${Fun.tally(game)}</div>
+        <div class="db-grid">${cells.join('')}</div>
+        ${ended ? '<button class="fun-again" data-again>Play again</button>' : ''}`;
+
+      Fun.wireMode(stage, game);
+      stage.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => {
+        if (ended) return;
+        if (!two && turn !== 1) return;             // wait for the cafe
+        put({ k: btn.dataset.k, r: +btn.dataset.r, c: +btn.dataset.c }, turn);
+        draw();
+        if (!two && !ended && turn === 2) setTimeout(aiTurn, 320);
+      });
+      const again = stage.querySelector('[data-again]');
+      if (again) again.onclick = Fun.boxes;
+    };
+
+    draw();
+  },
+
+  /* -------------------------- snakes and ladders ----------------------- */
+  snakes() {
+    const game = 'snakes', two = Fun.two(game);
+    const N = 36;
+    const JUMP = { 4: 15, 9: 22, 19: 30, 16: 6, 28: 13, 33: 20 };
+    const at = [0, 1, 1];
+    let turn = 1, rolled = 0, msg = '', won = 0, busy = false;
+    const stage = $('#funStage');
+
+    const take = () => {
+      if (won || busy) return;
+      busy = true;
+      rolled = 1 + Math.floor(Math.random() * 6);
+      const dest = at[turn] + rolled;
+
+      if (dest >= N) {                              // an overshoot still wins — keeps it quick
+        at[turn] = N; won = turn; msg = '';
+        Fun.score(game)[turn]++;
+        draw(); busy = false; return;
+      }
+
+      at[turn] = dest;
+      const j = JUMP[dest];
+      msg = j ? (j > dest ? `Ladder up to ${j}` : `Snake down to ${j}`) : '';
+      draw();
+
+      setTimeout(() => {
+        if (j) at[turn] = j;
+        msg = '';
+        turn = turn === 1 ? 2 : 1;
+        busy = false;
+        draw();
+        if (!two && turn === 2 && !won) setTimeout(take, 550);
+      }, j ? 850 : 420);
+    };
+
+    const note = () => {
+      if (won) return `<span>${esc(two ? Fun.who(won) + ' wins' : won === 1 ? 'You win!' : 'The cafe wins this one')}</span>`;
+      if (msg) return `<span>${esc(msg)}</span>`;
+      const label = two ? Fun.who(turn) + '\u2019s roll' : turn === 1 ? 'Your roll' : 'Rolling\u2026';
+      return `<span><span class="fun-dot p${turn}"></span> ${esc(label)}</span>`;
+    };
+
+    const draw = () => {
+      const squares = [];
+      for (let row = 0; row < 6; row++) {
+        const band = 5 - row;                       // bottom band is 1-6, and it snakes back
+        for (let col = 0; col < 6; col++) {
+          const idx = band % 2 === 0 ? col : 5 - col;
+          squares.push(band * 6 + idx + 1);
+        }
+      }
+
+      stage.innerHTML = `
+        ${Fun.modeBar(game)}
+        <div class="fun-note">${note()}${Fun.tally(game)}</div>
+        <div class="sl-grid">
+          ${squares.map(n => {
+            const j = JUMP[n];
+            const here = [1, 2].filter(p => at[p] === n);
+            return `<span class="sl-sq${n % 2 ? '' : ' alt'}${j ? (j > n ? ' up' : ' down') : ''}">
+              <i>${n}</i>
+              ${j ? `<u>${j > n ? '\u25B2' : '\u25BC'}${j}</u>` : ''}
+              ${here.map(p => `<b class="sl-tok p${p}"></b>`).join('')}
+            </span>`;
+          }).join('')}
+        </div>
+        <div class="sl-bar">
+          ${won ? '<button class="fun-again" data-again>Play again</button>'
+                : `<button class="sl-roll" data-roll ${busy || (!two && turn === 2) ? 'disabled' : ''}>Roll</button>`}
+          <span class="sl-die">${rolled || '\u2013'}</span>
+        </div>`;
+
+      Fun.wireMode(stage, game);
+      const roll = stage.querySelector('[data-roll]');
+      if (roll) roll.onclick = take;
+      const again = stage.querySelector('[data-again]');
+      if (again) again.onclick = Fun.snakes;
+    };
+
+    draw();
+  },
+
+  /* --------------------------- tic-tac-toe ---------------------------- */
+  tictac() {
+    const two = Fun.two('tictac');
+    const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    let b = Array(9).fill(''), over = false, turn = 'X';
+
+    const winner = s => {
+      for (const w of WINS) if (s[w[0]] && s[w[0]] === s[w[1]] && s[w[1]] === s[w[2]]) return { who: s[w[0]], line: w };
+      return s.every(Boolean) ? { who: 'draw', line: [] } : null;
+    };
+
+    // full minimax — it is only 3x3, and an unbeatable opponent is more fun
+    const score = (s, depth, me) => {
+      const r = winner(s);
+      if (r) return r.who === 'O' ? 10 - depth : r.who === 'X' ? depth - 10 : 0;
+      const moves = s.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+      const vals = moves.map(i => {
+        const n = s.slice(); n[i] = me ? 'O' : 'X';
+        return score(n, depth + 1, !me);
+      });
+      return me ? Math.max(...vals) : Math.min(...vals);
+    };
+
+    const aiMove = () => {
+      const moves = b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+      let best = -Infinity, pick = moves[0];
+      for (const i of moves) {
+        const n = b.slice(); n[i] = 'O';
+        const v = score(n, 0, false);
+        if (v > best) { best = v; pick = i; }
+      }
+      b[pick] = 'O';
+    };
+
+    const name = m => Fun.who(m === 'X' ? 1 : 2);
+    const stage = $('#funStage');
+    const draw = () => {
+      const r = winner(b);
+      over = !!r;
+      const msg = !r
+        ? (two ? `${name(turn)} · ${turn}` : 'You are X · tap a square')
+        : r.who === 'draw' ? 'A draw — well played'
+        : two ? `${name(r.who)} wins`
+        : r.who === 'X' ? 'You win!' : 'The cafe wins this one';
+      stage.innerHTML = `
+        ${Fun.modeBar('tictac')}
+        <div class="fun-note"><span>Tic-tac-toe</span><span>${esc(msg)}</span></div>
+        <div class="ttt-grid">
+          ${b.map((v, i) => `<button class="ttt-cell ${v === 'O' ? 'o' : ''} ${r && r.line.includes(i) ? 'win' : ''}" data-t="${i}" ${v || over ? 'disabled' : ''}>${v}</button>`).join('')}
+        </div>
+        ${over ? `<button class="fun-again" data-again>Play again</button>` : ''}`;
+      Fun.wireMode(stage, 'tictac');
+      stage.querySelectorAll('[data-t]').forEach(btn => btn.onclick = () => play(+btn.dataset.t));
+      const again = stage.querySelector('[data-again]');
+      if (again) again.onclick = Fun.tictac;
+    };
+
+    const play = i => {
+      if (over || b[i]) return;
+      if (two) { b[i] = turn; turn = turn === 'X' ? 'O' : 'X'; draw(); return; }
+      b[i] = 'X';
+      if (!winner(b)) aiMove();
+      draw();
+    };
+    draw();
+  }
+};
+
+/* ---------------------------- table + sheets ---------------------------- */
+
+$('#changeTable').onclick = () => {
+  const t = prompt('Which table are you at?', S.session.table || '');
+  if (!t) return;
+  S.session.table = String(t).trim().slice(0, 12);
+  $('#tableLabel').textContent = S.session.table;
+  toast('Table updated to ' + S.session.table, 'good');
+};
+
+scrim.onclick = () => Object.values(sheets).forEach(s => closeSheet(s, scrim));
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-close]')) Object.values(sheets).forEach(s => closeSheet(s, scrim));
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') Object.values(sheets).forEach(s => closeSheet(s, scrim));
+});
+
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !S.session) return;
+  try {
+    const r = await api('/api/session/check?id=' + encodeURIComponent(S.session.id));
+    if (!r.valid) { localStorage.removeItem(SKEY); showExpired(); }
+  } catch (_) {}
+});
+</script>
+</body>
+</html>

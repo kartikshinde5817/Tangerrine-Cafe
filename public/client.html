@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0D3A2B">
+<title>Counter — Tangerrine</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D3A2B'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23E07B39'/%3E%3C/svg%3E">
+<style>
+  /* The counter runs the inverse of the guest palette: forest ground,
+     butter cards. Same cafe, different room — warmed with a little
+     lamplight so a long shift behind the till stays easy on the eye. */
+  body.counter {
+    background:
+      radial-gradient(120% 60% at 12% -8%, rgba(176,118,63,.20), transparent 60%),
+      radial-gradient(90% 55% at 92% 4%, rgba(224,123,57,.13), transparent 62%),
+      linear-gradient(175deg, #124434 0%, var(--forest-deep) 55%, #0A2E22 100%);
+    background-attachment: fixed;
+    color: var(--butter);
+    min-height: 100dvh;
+  }
+
+  .bar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: .9rem; flex-wrap: wrap;
+    padding: .8rem 1.1rem;
+    background: rgba(13,58,43,.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(251,243,180,.14);
+  }
+  .bar .wordmark { font-size: 1.15rem; }
+  .bar .role { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); font-weight: 700; padding-left: .1rem; }
+  .spacer { flex: 1; }
+  /* the wall clock — handy when you are timing how long a table has waited */
+  .nowbar { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; margin-right: .35rem; }
+  .nowbar b { font-size: .95rem; font-weight: 700; color: var(--butter); white-space: nowrap; }
+  .nowbar i {
+    font-style: normal; font-size: .63rem; font-weight: 700;
+    letter-spacing: .09em; text-transform: uppercase;
+    color: rgba(251,243,180,.58); white-space: nowrap;
+  }
+
+  .live {
+    display: inline-flex; align-items: center; gap: .42rem;
+    font-size: .76rem; font-weight: 700; letter-spacing: .03em;
+    color: var(--sage-wall);
+  }
+  .live b { width: 8px; height: 8px; border-radius: 50%; background: var(--berry); }
+  .live.on b { background: #63D19A; box-shadow: 0 0 0 0 rgba(99,209,154,.6); animation: beat 2.4s ease-out infinite; }
+  @keyframes beat { 70% { box-shadow: 0 0 0 9px rgba(99,209,154,0); } }
+
+  .icon-btn {
+    background: rgba(251,243,180,.1); border: 1px solid rgba(251,243,180,.16);
+    color: var(--butter); border-radius: 999px; padding: .48rem .8rem;
+    font-weight: 700; font-size: .82rem; display: inline-flex; align-items: center; gap: .4rem;
+  }
+  .icon-btn:hover { background: rgba(251,243,180,.2); }
+  .icon-btn.off { opacity: .5; }
+
+  .tabs { display: flex; gap: .4rem; padding: .8rem 1.1rem 0; overflow-x: auto; }
+  .tab {
+    background: none; border: 0; color: rgba(251,243,180,.6);
+    font-weight: 700; font-size: .92rem; padding: .5rem .2rem; margin-right: 1rem;
+    border-bottom: 3px solid transparent; white-space: nowrap;
+  }
+  .tab[aria-selected="true"] { color: var(--butter); border-bottom-color: var(--tangerine); }
+  .tab .badge {
+    display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 .35rem;
+    background: var(--tangerine); color: #fff; border-radius: 999px;
+    font-size: .72rem; margin-left: .35rem;
+  }
+
+  .wrap { padding: 1.1rem; }
+
+  /* ------------------------------- board ------------------------------ */
+  .board { display: grid; gap: 1.1rem; grid-template-columns: repeat(3, 1fr); align-items: start; }
+  @media (max-width: 900px) { .board { grid-template-columns: 1fr; } }
+  .col {
+    position: relative; overflow: hidden;
+    background: rgba(251,243,180,.055);
+    border: 1px solid rgba(251,243,180,.13);
+    border-radius: var(--r-lg);
+    padding: .9rem;
+    backdrop-filter: blur(2px);
+  }
+  .col::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--stage, var(--sage));
+  }
+  .col:nth-child(1) { --stage: var(--tangerine); }
+  .col:nth-child(2) { --stage: #E8B94A; }
+  .col:nth-child(3) { --stage: #63D19A; }
+  .col > h3 {
+    font-size: .74rem; letter-spacing: .13em; text-transform: uppercase;
+    color: var(--sage-wall); margin-bottom: .8rem;
+    display: flex; align-items: center; gap: .5rem;
+    font-family: var(--body); font-weight: 700;
+  }
+  .col > h3::before {
+    content: ''; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--stage); flex: none;
+  }
+  .col > h3 em {
+    font-style: normal; color: var(--forest-deep); background: var(--stage);
+    margin-left: auto; min-width: 22px; height: 22px; border-radius: 999px;
+    display: grid; place-items: center; font-size: .78rem; padding: 0 .4rem;
+  }
+
+  .ticket {
+    background: var(--butter); color: var(--forest);
+    border-radius: var(--r); padding: .85rem .9rem; margin-bottom: .7rem;
+    box-shadow: 0 3px 12px rgba(0,0,0,.22);
+  }
+  .ticket:last-child { margin-bottom: 0; }
+  .ticket.fresh { animation: pop .5s cubic-bezier(.22,1,.36,1); box-shadow: 0 0 0 3px var(--tangerine), 0 3px 12px rgba(0,0,0,.22); }
+  @keyframes pop { from { transform: scale(.94); opacity: .5; } }
+
+  .t-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .55rem; }
+  .t-table {
+    font-family: var(--display); font-weight: 700; font-size: 1.22rem; line-height: 1;
+    display: flex; align-items: baseline; gap: .35rem;
+  }
+  .t-table small { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-family: var(--body); }
+  .t-when { font-size: .74rem; color: var(--muted); font-weight: 700; text-align: right; }
+  .t-when b { display: block; font-size: .72rem; color: var(--forest-soft); }
+
+  .t-items { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .t-items li { display: flex; gap: .55rem; font-size: .88rem; line-height: 1.35; align-items: flex-start; }
+  .t-items .q { font-weight: 700; min-width: 22px; }
+  .t-thumb { width: 38px; height: 38px; flex: none; border-radius: 8px; }
+  .t-thumb svg { color: var(--forest); }
+  .t-items .o { font-size: .76rem; color: var(--forest-soft); display: block; }
+  .t-items .n { font-size: .76rem; color: var(--tangerine-deep); font-weight: 700; display: block; }
+
+  .t-note {
+    margin-top: .55rem; padding: .45rem .6rem;
+    background: var(--tangerine-pale); border-radius: 8px;
+    font-size: .8rem; font-weight: 600; color: var(--tangerine-deep);
+  }
+  .t-foot { margin-top: .65rem; padding-top: .6rem; border-top: 1px dashed rgba(20,80,60,.25); }
+  .t-money { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: .55rem; }
+  .t-acts { display: flex; gap: .4rem; flex-wrap: wrap; }
+  .t-acts .btn { flex: 1; min-width: 96px; }
+
+  /* ------------------------------- ledger ----------------------------- */
+  .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .toolbar .input, .toolbar .select { background: rgba(251,243,180,.08); border-color: rgba(251,243,180,.2); color: var(--butter); max-width: 230px; }
+  .toolbar .input::placeholder { color: rgba(251,243,180,.45); }
+
+  table.ledger { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  table.ledger th {
+    text-align: left; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--sage-wall); padding: .55rem .6rem; border-bottom: 1px solid rgba(251,243,180,.16); font-weight: 700;
+  }
+  table.ledger td { padding: .68rem .6rem; border-bottom: 1px solid rgba(251,243,180,.08); vertical-align: top; }
+  table.ledger tr:hover td { background: rgba(251,243,180,.05); }
+  table.ledger .dishes { color: var(--sage-wall); font-size: .82rem; max-width: 320px; }
+
+  /* ------------------------------ summary ----------------------------- */
+  .stats { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); margin-bottom: 1.3rem; }
+  .stat {
+    background: rgba(251,243,180,.07); border: 1px solid rgba(251,243,180,.14);
+    border-radius: var(--r-lg); padding: 1rem 1.1rem;
+  }
+  .stat .k { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--sage-wall); font-weight: 700; }
+  .stat .v { font-family: var(--display); font-weight: 700; font-size: 1.75rem; margin-top: .3rem; line-height: 1; }
+  .stat .s { font-size: .76rem; color: rgba(251,243,180,.55); margin-top: .35rem; font-weight: 600; }
+  .stat.accent { background: var(--tangerine); border-color: var(--tangerine); color: #fff; }
+  .stat.accent .k, .stat.accent .s { color: rgba(255,255,255,.85); }
+
+  .panel { background: rgba(251,243,180,.05); border: 1px solid rgba(251,243,180,.12); border-radius: var(--r-lg); padding: 1.1rem 1.2rem; }
+  .panel h3 { font-size: .74rem; letter-spacing: .13em; text-transform: uppercase; color: var(--sage-wall); font-family: var(--body); margin-bottom: .9rem; }
+  .two { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+
+  .barrow { display: grid; grid-template-columns: 1fr auto; gap: .3rem .8rem; align-items: center; margin-bottom: .62rem; font-size: .87rem; }
+  .barrow .bg { grid-column: 1 / -1; height: 6px; background: rgba(251,243,180,.13); border-radius: 99px; overflow: hidden; }
+  .barrow .bg i { display: block; height: 100%; background: var(--sage); border-radius: 99px; }
+
+  .hours { display: flex; align-items: flex-end; gap: 3px; height: 92px; }
+  .hours div { flex: 1; background: rgba(251,243,180,.16); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+  .hours div.hot { background: var(--tangerine); }
+  .hourlabels { display: flex; justify-content: space-between; font-size: .66rem; color: rgba(251,243,180,.45); margin-top: .4rem; font-weight: 600; }
+
+  .empty-dark { text-align: center; padding: 3.5rem 1rem; color: rgba(251,243,180,.55); }
+  .empty-dark h3 { color: var(--butter); font-size: 1.1rem; margin-bottom: .4rem; }
+  .empty-dark .art-frame { width: 96px; height: 96px; margin: 0 auto 1rem; background: rgba(251,243,180,.07); border-color: rgba(251,243,180,.14); }
+  .empty-dark .art-frame svg { color: var(--sage); }
+
+  /* -------------------------------- bill ------------------------------ */
+  #billSheet { background: #fff; color: var(--forest); }
+  .bill-head { text-align: center; padding: .6rem 0 1rem; border-bottom: 1.5px dashed var(--line); }
+  .bill-line { display: flex; justify-content: space-between; gap: 1rem; font-size: .88rem; padding: .3rem 0; }
+  .bill-tot { border-top: 1.5px dashed var(--line); margin-top: .6rem; padding-top: .6rem; }
+</style>
+</head>
+<body class="counter">
+<script src="art.js"></script>
+<script src="app.js"></script>
+
+<div id="app" hidden>
+  <div class="bar">
+    <span>
+      <span class="wordmark"><span class="dot"></span><span data-name>Tangerrine</span></span>
+      <span class="role">Counter</span>
+    </span>
+    <span class="spacer"></span>
+    <span class="nowbar" id="nowBar">
+      <b class="tabular" id="nowTime">—</b>
+      <i id="nowDate"></i>
+    </span>
+    <span class="live" id="live"><b></b> <span>connecting</span></span>
+    <button class="icon-btn" id="soundBtn" title="Chime on new orders">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M16 9a5 5 0 0 1 0 6"/></svg>
+      <span id="soundTxt">Chime on</span>
+    </button>
+    <button class="icon-btn" id="outBtn">Sign out</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="board">Live board <span class="badge" id="liveCount">0</span></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ledger">Today's orders</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="summary">Day summary</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tables">Open tables</button>
+  </div>
+
+  <div class="wrap">
+    <section id="tab-board"></section>
+    <section id="tab-ledger" hidden></section>
+    <section id="tab-summary" hidden></section>
+    <section id="tab-tables" hidden></section>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="billSheet" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="sheet-body" id="billBody"></div>
+  <div class="sheet-foot no-print" id="billFoot"></div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ==================================================================
+   Counter
+   ================================================================== */
+
+let orders = [];
+let settings = {};
+let dishPhoto = {};   // itemId -> { image, art } for the ticket thumbnails
+let stats = null;
+let tab = 'board';
+let fresh = new Set();
+const scrim = $('#scrim');
+const billSheet = $('#billSheet');
+
+/* Three working stages, then the bill closes the order out. */
+const COLUMNS = [
+  { key: 'new',       label: 'Just in',   next: 'preparing', cta: 'Start preparing' },
+  { key: 'preparing', label: 'Preparing', next: 'completed', cta: 'Mark completed' },
+  { key: 'completed', label: 'Completed', next: null,        cta: 'Bill' }
+];
+
+/* -------------------------------- boot -------------------------------- */
+
+(async function () {
+  if (Auth.token) {
+    try {
+      const r = await api('/api/auth/check');
+      if (r.role) return start();
+    } catch (_) {}
+    Auth.clear();
+  }
+  mountGate({
+    role: 'client',
+    title: 'Counter',
+    sub: 'Live orders from the tables. Ask the owner for the password.',
+    onPass: start
+  });
+})();
+
+async function start() {
+  $('#app').hidden = false;
+  await load();
+  liveStream(onLive, ok => {
+    const el = $('#live');
+    el.classList.toggle('on', ok);
+    el.lastElementChild.textContent = ok ? 'live' : 'reconnecting';
+  });
+  setInterval(load, 20000);
+  paintSound();
+}
+
+async function load() {
+  try {
+    const [o, s] = await Promise.all([
+      api('/api/orders?scope=today'),
+      api('/api/stats?range=today')
+    ]);
+    orders = o.orders;
+    stats = s;
+    const boot = await api('/api/bootstrap');
+    settings = boot.settings;
+    dishPhoto = Object.fromEntries((boot.menu || []).map(m => [m.id, { image: m.image, art: m.art }]));
+    $$('[data-name]').forEach(e => e.textContent = settings.cafeName);
+    render();
+  } catch (e) {
+    if (e.status === 401) { Auth.clear(); location.reload(); }
+  }
+}
+
+function onLive(name, payload) {
+  if (name === 'order:new') {
+    orders.unshift(payload);
+    fresh.add(payload.id);
+    setTimeout(() => { fresh.delete(payload.id); render(); }, 6000);
+    Chime.play();
+    toast(`New order · Table ${payload.table}`, 'good');
+    render();
+    loadStats();
+  } else if (name === 'order:update') {
+    const i = orders.findIndex(o => o.id === payload.id);
+    if (i >= 0) orders[i] = payload; else orders.unshift(payload);
+    render(); loadStats();
+  } else if (name === 'order:delete') {
+    orders = orders.filter(o => o.id !== payload.id);
+    render(); loadStats();
+  } else if (name === 'settings') {
+    settings = payload;
+  }
+}
+
+async function loadStats() {
+  try { stats = await api('/api/stats?range=today'); if (tab === 'summary') drawSummary(); } catch (_) {}
+}
+
+/* -------------------------------- tabs -------------------------------- */
+
+$$('.tab').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  $$('.tab').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  $$('.wrap > section').forEach(s => s.hidden = s.id !== 'tab-' + tab);
+  render();
+});
+
+/* Older data can still carry the retired four-stage names, and we would rather
+   show an order in the wrong column than lose it off the board entirely. */
+const LEGACY_STATUS = { ready: 'preparing', served: 'completed' };
+const stageOf = o => LEGACY_STATUS[o.status] || o.status;
+
+function render() {
+  /* A completed order stays on the board until its bill is settled. */
+  const active = orders.filter(o =>
+    ['new', 'preparing'].includes(stageOf(o)) ||
+    (stageOf(o) === 'completed' && !o.paid));
+  $('#liveCount').textContent = active.filter(o => stageOf(o) !== 'completed').length;
+  if (tab === 'board') drawBoard(active);
+  if (tab === 'ledger') drawLedger();
+  if (tab === 'summary') drawSummary();
+  if (tab === 'tables') drawTables();
+}
+
+/* -------------------------------- board ------------------------------- */
+
+function drawBoard(active) {
+  if (!active.length) {
+    $('#tab-board').innerHTML = `<div class="empty-dark"><span class="art-frame">${artSvg('latte-cup')}</span>
+      <h3>All caught up</h3><p>New orders land here the moment a table sends one in.</p></div>`;
+    return;
+  }
+  $('#tab-board').innerHTML = `<div class="board">${COLUMNS.map(col => {
+    const list = active.filter(o => stageOf(o) === col.key);
+    return `<div class="col">
+      <h3>${col.label} <em>${list.length}</em></h3>
+      ${list.length ? list.map(o => ticket(o, col)).join('') :
+        `<p style="font-size:.82rem;color:rgba(251,243,180,.4);text-align:center;padding:.9rem 0;margin:0">Nothing here</p>`}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function ticket(o, col) {
+  return `<article class="ticket ${fresh.has(o.id) ? 'fresh' : ''}">
+    <div class="t-head">
+      <span class="t-table">${esc(o.table)} <small>Table</small></span>
+      <span class="t-when">#${String(o.num).padStart(3, '0')}<b>${timeAgo(o.placedAt)}</b></span>
+    </div>
+    ${o.customerName ? `<p style="margin:0 0 .5rem;font-size:.82rem;color:var(--forest-soft);font-weight:700">${esc(o.customerName)}</p>` : ''}
+    <ul class="t-items">
+      ${o.items.map(i => {
+        const p = dishPhoto[i.itemId] || {};
+        return `<li>
+        <span class="t-thumb art-frame">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : artSvg(p.art)}</span>
+        <span class="q tabular">${i.qty}\u00D7</span>
+        <span>${esc(i.name)}
+          ${i.options.length ? `<span class="o">${esc(i.options.map(x => x.label).join(' \u00B7 '))}</span>` : ''}
+          ${i.addons.length ? `<span class="o">+ ${esc(i.addons.map(x => x.label).join(', '))}</span>` : ''}
+          ${i.note ? `<span class="n">${esc(i.note)}</span>` : ''}
+        </span>
+      </li>`; }).join('')}
+    </ul>
+    ${o.note ? `<div class="t-note">${esc(o.note)}</div>` : ''}
+    <div class="t-foot">
+      <div class="t-money tabular">
+        <span class="pill ${o.paid ? 'paid' : 'due'}">${o.paid ? 'Paid' : 'Bill open'}</span>
+        <span>${money(o.total)}</span>
+      </div>
+      <div class="t-acts">
+        ${col.next
+          ? `<button class="btn primary sm" data-adv="${o.id}" data-to="${col.next}">${col.cta}</button>
+             <button class="btn ghost sm" data-bill="${o.id}">Bill</button>`
+          : `<button class="btn primary sm" data-bill="${o.id}">${col.cta}</button>`}
+      </div>
+    </div>
+  </article>`;
+}
+
+document.addEventListener('click', async e => {
+  const adv = e.target.closest('[data-adv]');
+  const bill = e.target.closest('[data-bill]');
+  const pay = e.target.closest('[data-pay]');
+  const cancel = e.target.closest('[data-cancel]');
+
+  if (adv) {
+    adv.disabled = true;
+    try { await api('/api/orders/' + adv.dataset.adv, { method: 'PATCH', body: { status: adv.dataset.to } }); }
+    catch (ex) { toast(ex.message, 'bad'); adv.disabled = false; }
+  }
+  if (bill) showBill(bill.dataset.bill);
+  if (pay) {
+    try {
+      await api('/api/orders/' + pay.dataset.pay, { method: 'PATCH', body: { paid: true, paymentMode: pay.dataset.mode } });
+      toast('Marked paid by ' + pay.dataset.mode, 'good');
+      closeSheet(billSheet, scrim);
+    } catch (ex) { toast(ex.message, 'bad'); }
+  }
+  if (cancel) {
+    if (!confirm('Cancel this order? The table will see it as cancelled.')) return;
+    try { await api('/api/orders/' + cancel.dataset.cancel, { method: 'PATCH', body: { status: 'cancelled' } }); }
+    catch (ex) { toast(ex.message, 'bad'); }
+  }
+  if (e.target.closest('[data-close]')) closeSheet(billSheet, scrim);
+});
+
+/* --------------------------------- bill ------------------------------- */
+
+function showBill(id) {
+  const o = orders.find(x => x.id === id);
+  if (!o) return;
+  $('#billBody').innerHTML = `
+    <div class="bill-head">
+      <div class="wordmark" style="justify-content:center;font-size:1.4rem"><span class="dot"></span>${esc(settings.cafeName)}</div>
+      <p style="margin:.4rem 0 0;font-size:.8rem;color:var(--muted)">${esc(settings.address || '')}${settings.phone ? ' \u00B7 ' + esc(settings.phone) : ''}</p>
+      <p style="margin:.7rem 0 0;font-weight:700">Order #${String(o.num).padStart(3, '0')} · Table ${esc(o.table)}</p>
+      <p style="margin:.2rem 0 0;font-size:.8rem;color:var(--muted)">${new Date(o.placedAt).toLocaleString('en-IN')}</p>
+    </div>
+    <div style="padding:.9rem 0" class="tabular">
+      ${o.items.map(i => `
+        <div class="bill-line">
+          <span>${i.qty} \u00D7 ${esc(i.name)}
+            ${i.options.length ? `<br><small style="color:var(--muted)">${esc(i.options.map(x => x.label).join(', '))}</small>` : ''}
+            ${i.addons.length ? `<br><small style="color:var(--muted)">+ ${esc(i.addons.map(x => x.label).join(', '))}</small>` : ''}
+          </span>
+          <span>${money(i.lineTotal)}</span>
+        </div>`).join('')}
+      <div class="bill-tot">
+        <div class="bill-line"><span>Subtotal</span><span>${money(o.subtotal)}</span></div>
+        ${o.service ? `<div class="bill-line"><span>Service charge</span><span>${money(o.service)}</span></div>` : ''}
+        ${o.tax ? `<div class="bill-line"><span>${esc(settings.taxLabel || 'Tax')} (${o.taxPercent}%)</span><span>${money(o.tax)}</span></div>` : ''}
+        <div class="bill-line" style="font-size:1.15rem;font-weight:700;margin-top:.4rem"><span>Total</span><span>${money(o.total)}</span></div>
+      </div>
+      ${settings.upiId ? `<p style="text-align:center;font-size:.8rem;color:var(--muted);margin-top:1rem">UPI: ${esc(settings.upiId)}</p>` : ''}
+    </div>`;
+
+  $('#billFoot').innerHTML = o.paid
+    ? `<p style="text-align:center;font-weight:700;color:#1B5E45;margin:0 0 .6rem">Paid by ${esc(o.paymentMode || 'counter')}</p>
+       <button class="btn ghost block" onclick="window.print()">Print</button>`
+    : `<p style="font-size:.78rem;color:var(--muted);margin:0 0 .5rem;text-align:center">Mark how the table settled up</p>
+       <div style="display:flex;gap:.45rem">
+         <button class="btn primary sm" style="flex:1" data-pay="${o.id}" data-mode="Cash">Cash</button>
+         <button class="btn primary sm" style="flex:1" data-pay="${o.id}" data-mode="UPI">UPI</button>
+         <button class="btn primary sm" style="flex:1" data-pay="${o.id}" data-mode="Card">Card</button>
+       </div>
+       <div style="display:flex;gap:.45rem;margin-top:.5rem">
+         <button class="btn ghost sm" style="flex:1" onclick="window.print()">Print</button>
+         <button class="btn danger sm" style="flex:1" data-cancel="${o.id}">Cancel order</button>
+       </div>`;
+  openSheet(billSheet, scrim);
+}
+scrim.onclick = () => closeSheet(billSheet, scrim);
+
+/* -------------------------------- ledger ------------------------------ */
+
+let ledgerQ = '';
+function drawLedger() {
+  const list = orders.filter(o => !ledgerQ ||
+    String(o.num).includes(ledgerQ) ||
+    String(o.table).toLowerCase().includes(ledgerQ.toLowerCase()) ||
+    o.items.some(i => i.name.toLowerCase().includes(ledgerQ.toLowerCase())));
+
+  $('#tab-ledger').innerHTML = `
+    <div class="toolbar">
+      <input class="input" id="lq" placeholder="Search table, order no. or dish" value="${esc(ledgerQ)}">
+      <span class="spacer"></span>
+      <span style="align-self:center;font-size:.84rem;color:var(--sage-wall);font-weight:700">
+        ${list.length} order${list.length === 1 ? '' : 's'} today
+      </span>
+    </div>
+    ${list.length ? `<table class="ledger tabular">
+      <thead><tr><th>No.</th><th>Table</th><th>Time</th><th>Items</th><th>Total</th><th>Stage</th><th>Bill</th><th></th></tr></thead>
+      <tbody>${list.map(o => `<tr>
+        <td><b>#${String(o.num).padStart(3, '0')}</b></td>
+        <td>${esc(o.table)}</td>
+        <td>${hhmm(o.placedAt)}</td>
+        <td class="dishes">${esc(o.items.map(i => i.qty + '\u00D7 ' + i.name).join(', '))}</td>
+        <td><b>${money(o.total)}</b></td>
+        <td><span class="pill ${o.status}">${esc(o.status)}</span></td>
+        <td><span class="pill ${o.paid ? 'paid' : 'due'}">${o.paid ? esc(o.paymentMode || 'paid') : 'open'}</span></td>
+        <td><button class="btn ghost xs" data-bill="${o.id}">Open</button></td>
+      </tr>`).join('')}</tbody></table>`
+    : `<div class="empty-dark"><span class="art-frame">${artSvg('plate')}</span><h3>No orders match</h3><p>Try a different table number or dish name.</p></div>`}`;
+
+  const q = $('#lq');
+  q.oninput = () => { ledgerQ = q.value; drawLedger(); const n = $('#lq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+}
+
+/* -------------------------------- summary ----------------------------- */
+
+function drawSummary() {
+  if (!stats) return;
+  const peak = Math.max(1, ...stats.hours.map(h => h.revenue));
+  const topMax = Math.max(1, ...stats.top.map(t => t.qty));
+
+  $('#tab-summary').innerHTML = `
+    <div class="stats">
+      <div class="stat accent"><div class="k">Revenue today</div><div class="v tabular">${money(stats.revenue)}</div><div class="s">${stats.count} orders</div></div>
+      <div class="stat"><div class="k">Average order</div><div class="v tabular">${money(stats.avg)}</div><div class="s">${stats.units} dishes sold</div></div>
+      <div class="stat"><div class="k">Bills still open</div><div class="v tabular">${stats.unpaid}</div><div class="s">not yet settled</div></div>
+      <div class="stat"><div class="k">Tables ordering</div><div class="v tabular">${stats.live}</div><div class="s">sessions live now</div></div>
+    </div>
+
+    <div class="two">
+      <div class="panel">
+        <h3>Selling best today</h3>
+        ${stats.top.length ? stats.top.map(t => `
+          <div class="barrow">
+            <span>${esc(t.name)}</span><b class="tabular">${t.qty}</b>
+            <span class="bg"><i style="width:${(t.qty / topMax) * 100}%"></i></span>
+          </div>`).join('') : `<p style="color:rgba(251,243,180,.5);font-size:.86rem;margin:0">Nothing sold yet today.</p>`}
+      </div>
+
+      <div class="panel">
+        <h3>When the money came in</h3>
+        <div class="hours">${stats.hours.map(h =>
+          `<div class="${h.revenue >= peak && h.revenue > 0 ? 'hot' : ''}" style="height:${Math.max(2, (h.revenue / peak) * 100)}%" title="${h.hour}:00 — ${money(h.revenue)}"></div>`).join('')}</div>
+        <div class="hourlabels"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span></div>
+      </div>
+
+      <div class="panel">
+        <h3>Busiest tables</h3>
+        ${stats.tables.length ? stats.tables.map(t => `
+          <div class="barrow">
+            <span>Table ${esc(t.table)}</span><b class="tabular">${money(t.revenue)}</b>
+            <span class="bg"><i style="width:${(t.revenue / stats.tables[0].revenue) * 100}%"></i></span>
+          </div>`).join('') : `<p style="color:rgba(251,243,180,.5);font-size:.86rem;margin:0">No tables yet today.</p>`}
+      </div>
+    </div>`;
+}
+
+/* -------------------------------- tables ------------------------------ */
+
+async function drawTables() {
+  let list = [];
+  try { list = (await api('/api/admin/sessions')).sessions; } catch (_) {}
+  $('#tab-tables').innerHTML = list.length ? `
+    <p style="color:var(--sage-wall);font-size:.86rem;margin:0 0 1rem;font-weight:600">
+      Tables with the menu open right now. Each one closes ${settings.sessionMinutes} minutes after scanning.
+    </p>
+    <div class="board">${list.map(s => `
+      <div class="col" style="padding:1rem">
+        <div class="t-table" style="color:var(--butter);font-size:1.5rem">${esc(s.table || '\u2014')} <small style="color:var(--sage-wall)">Table</small></div>
+        <p style="margin:.6rem 0 0;font-size:.84rem;color:var(--sage-wall);font-weight:600">
+          ${s.orders} order${s.orders === 1 ? '' : 's'} placed
+        </p>
+        <p style="margin:.3rem 0 0;font-size:1.05rem;font-weight:700" class="tabular">${clock(s.msLeft)} left</p>
+      </div>`).join('')}</div>`
+    : `<div class="empty-dark"><span class="art-frame">${artSvg('espresso-machine')}</span>
+       <h3>No tables scanning right now</h3><p>When a guest scans a table code, they'll show up here with a countdown.</p></div>`;
+}
+setInterval(() => { if (tab === 'tables') drawTables(); }, 10000);
+
+/* -------------------------------- chrome ------------------------------ */
+
+function paintClock() {
+  const now = new Date();
+  $('#nowTime').textContent = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  $('#nowDate').textContent = now.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+}
+paintClock();
+setInterval(paintClock, 1000);
+
+function paintSound() {
+  $('#soundBtn').classList.toggle('off', !Chime.enabled);
+  $('#soundTxt').textContent = Chime.enabled ? 'Chime on' : 'Chime off';
+}
+$('#soundBtn').onclick = () => { Chime.toggle(); paintSound(); };
+$('#outBtn').onclick = () => { Auth.clear(); location.reload(); };
+</script>
+</body>
+</html>

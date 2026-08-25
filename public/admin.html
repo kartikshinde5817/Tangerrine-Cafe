@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FDFBEF">
+<title>Owner — Tangerrine</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FBF3B4'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%2314503C'/%3E%3C/svg%3E">
+<style>
+  /* Warm paper ground so the owner screen feels like the room, not a spreadsheet. */
+  body {
+    background:
+      radial-gradient(90% 45% at 8% 0%, rgba(224,123,57,.09), transparent 62%),
+      radial-gradient(80% 45% at 96% 2%, rgba(143,184,156,.20), transparent 60%),
+      var(--paper);
+    background-attachment: fixed;
+    min-height: 100dvh;
+  }
+
+  .bar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: .9rem; flex-wrap: wrap;
+    padding: .8rem 1.2rem;
+    background: rgba(253,251,239,.93);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .bar .wordmark { font-size: 1.15rem; }
+  .bar .role { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--sage); font-weight: 700; }
+  .spacer { flex: 1; }
+
+  .tabs { display: flex; gap: 0; padding: 0 1.2rem; border-bottom: 1px solid var(--line-soft); overflow-x: auto; background: var(--paper); position: sticky; top: 57px; z-index: 29; }
+  .tab { background: none; border: 0; color: var(--muted); font-weight: 700; font-size: .92rem;
+         padding: .8rem 0; margin-right: 1.6rem; border-bottom: 3px solid transparent; white-space: nowrap; }
+  .tab[aria-selected="true"] { color: var(--forest); border-bottom-color: var(--tangerine); }
+
+  .wrap { padding: 1.4rem 1.2rem 4rem; max-width: 1320px; margin-inline: auto; }
+
+  h2.sec { font-size: 1.3rem; margin-bottom: .3rem; }
+  p.sub { color: var(--muted); font-size: .88rem; margin: 0 0 1.3rem; max-width: 62ch; line-height: 1.55; }
+
+  /* ------------------------------ dashboard --------------------------- */
+  .stats { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 1.5rem; }
+  .stat {
+    position: relative; overflow: hidden;
+    background: #fff; border: 1px solid var(--line-soft);
+    border-radius: var(--r-lg); padding: 1.15rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .stat:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .stat::before {
+    content: ''; position: absolute; inset: 0 auto 0 0; width: 4px;
+    background: var(--accent, var(--sage));
+  }
+  .stat .k { font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--sage); font-weight: 700; }
+  .stat .v { font-family: var(--display); font-weight: 700; font-size: 1.95rem; margin-top: .35rem; line-height: 1; }
+  .stat .s { font-size: .76rem; color: var(--muted); margin-top: .4rem; font-weight: 600; }
+  .stat .ico {
+    position: absolute; right: .9rem; top: .9rem;
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center;
+    background: var(--accent-pale, var(--sage-pale));
+    color: var(--accent, var(--sage));
+  }
+  .stat .ico svg { width: 18px; height: 18px; }
+  .stat.hero {
+    background: linear-gradient(140deg, var(--forest), var(--forest-deep));
+    color: var(--butter); border-color: var(--forest);
+    --accent: var(--tangerine);
+  }
+  .stat.hero .k { color: var(--sage-wall); }
+  .stat.hero .s { color: rgba(251,243,180,.7); }
+  .stat.hero .ico { background: rgba(251,243,180,.14); color: var(--butter); }
+  .stat.a-money  { --accent: #2E8B62; --accent-pale: #DFF0E7; }
+  .stat.a-week   { --accent: #3E7BB6; --accent-pale: #E0EBF6; }
+  .stat.a-all    { --accent: #7A5AA8; --accent-pale: #EBE4F5; }
+  .stat.a-due    { --accent: var(--tangerine); --accent-pale: var(--tangerine-pale); }
+  .stat.a-live   { --accent: #B08A2E; --accent-pale: #F7EDD2; }
+
+  .panel { background: #fff; border: 1px solid var(--line-soft); border-radius: var(--r-lg); padding: 1.2rem 1.3rem; box-shadow: var(--shadow-sm); }
+  .panel h3 { font-size: .72rem; letter-spacing: .13em; text-transform: uppercase; color: var(--sage); font-family: var(--body); margin-bottom: 1rem; }
+  .two { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+  .barrow { display: grid; grid-template-columns: 1fr auto; gap: .28rem .8rem; align-items: center; margin-bottom: .65rem; font-size: .88rem; font-weight: 600; }
+  .barrow .bg { grid-column: 1 / -1; height: 6px; background: var(--sage-pale); border-radius: 99px; overflow: hidden; }
+  .barrow .bg i { display: block; height: 100%; background: var(--sage); border-radius: 99px; }
+
+  .days { display: flex; align-items: flex-end; gap: 8px; height: 130px; }
+  .days .d { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .4rem; height: 100%; }
+  .days .d i { width: 100%; background: var(--sage); border-radius: 5px 5px 0 0; min-height: 3px; display: block; }
+  .days .d.today i { background: var(--tangerine); }
+  .days .d span { font-size: .68rem; color: var(--muted); font-weight: 700; }
+  .days .d b { font-size: .7rem; font-weight: 700; }
+
+  /* -------------------------------- menu ------------------------------ */
+  .mgroup { margin-bottom: 1.6rem; }
+  .mgroup > header { display: flex; align-items: center; gap: .7rem; margin-bottom: .6rem; }
+  .mgroup > header h3 { font-size: 1.08rem; }
+  .mgroup > header .count { font-size: .74rem; color: var(--muted); font-weight: 700; }
+
+  .mrow {
+    display: flex; align-items: center; gap: 1rem;
+    background: #fff; border: 1px solid var(--line-soft); border-radius: var(--r);
+    padding: .6rem .85rem; margin-bottom: .5rem;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .mrow:hover { border-color: var(--sage); box-shadow: var(--shadow-sm); }
+  .mrow .art-frame { width: 72px; height: 58px; }
+  .mrow .art-frame svg { color: var(--forest); }
+  .mrow .nm { flex: 1; min-width: 0; }
+  .mrow .nm b { font-size: .95rem; display: flex; align-items: center; gap: .4rem; }
+  .mrow .nm small { color: var(--muted); font-size: .78rem; display: block; margin-top: .12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mrow .pr { font-weight: 700; font-size: .95rem; }
+  .mrow.hidden-item { opacity: .5; }
+
+  .toggle { position: relative; width: 42px; height: 24px; flex: none; }
+  .toggle input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+  .toggle i { position: absolute; inset: 0; background: var(--line); border-radius: 99px; transition: background .18s ease; }
+  .toggle i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; transition: transform .18s ease; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .toggle input:checked + i { background: #3E9B6B; }
+  .toggle input:checked + i::after { transform: translateX(18px); }
+
+  /* ------------------------------- editor ----------------------------- */
+  .grid2 { display: grid; gap: .8rem; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+  .artpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: .35rem; max-height: 168px; overflow: auto; padding: .3rem; background: var(--paper-2); border-radius: var(--r-sm); }
+  .artpick button { aspect-ratio: 1; border: 1.5px solid transparent; border-radius: 8px; background: var(--butter); padding: 4px; }
+  .artpick button[aria-pressed="true"] { border-color: var(--tangerine); box-shadow: 0 0 0 2px var(--tangerine-pale); }
+  .artpick svg { width: 100%; height: 100%; color: var(--forest); }
+
+  .rowlist { display: grid; gap: .4rem; }
+  .rowlist .r { display: flex; gap: .4rem; align-items: center; }
+  .rowlist .r .input { padding: .5rem .6rem; font-size: .87rem; }
+  .rowlist .r .input.price { max-width: 92px; }
+  .xbtn { border: 0; background: none; color: var(--berry); font-size: 1.2rem; line-height: 1; padding: .2rem .35rem; border-radius: 6px; }
+  .xbtn:hover { background: rgba(178,58,58,.1); }
+
+  .optgroup { border: 1px solid var(--line); border-radius: var(--r-sm); padding: .7rem; margin-bottom: .5rem; background: var(--paper-2); }
+
+  /* --------------------------------- qr ------------------------------- */
+  .qrgrid { display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+  .qrcard { background: #fff; border: 1px solid var(--line-soft); border-radius: var(--r-lg); padding: 1rem; text-align: center; box-shadow: var(--shadow-sm); }
+  .qrcard img { width: 100%; max-width: 140px; aspect-ratio: 1; background: var(--paper-2); border-radius: 8px; }
+  .qrcard .t { font-family: var(--display); font-weight: 700; font-size: 1.05rem; margin-top: .55rem; }
+  .qrcard .u { font-size: .66rem; color: var(--muted); word-break: break-all; margin-top: .2rem; }
+
+  /* ------------------------------- ledger ----------------------------- */
+  table.ledger { width: 100%; border-collapse: collapse; font-size: .88rem; background: #fff; border-radius: var(--r); overflow: hidden; }
+  table.ledger th { text-align: left; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; color: var(--sage); padding: .6rem .7rem; border-bottom: 1px solid var(--line-soft); font-weight: 700; }
+  table.ledger td { padding: .68rem .7rem; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  table.ledger tr:hover td { background: var(--paper-2); }
+  .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
+
+  .danger-zone { border: 1.5px dashed rgba(178,58,58,.35); border-radius: var(--r-lg); padding: 1.2rem 1.3rem; background: rgba(178,58,58,.03); }
+</style>
+</head>
+<body>
+<script src="art.js"></script>
+<script src="app.js"></script>
+
+<div id="app" hidden>
+  <div class="bar">
+    <span>
+      <span class="wordmark"><span class="dot"></span><span data-name>Tangerrine</span></span>
+      <span class="role">Owner</span>
+    </span>
+    <span class="spacer"></span>
+    <a class="btn ghost sm" href="/client" target="_blank">Counter view</a>
+    <a class="btn ghost sm" href="/" target="_blank">Guest view</a>
+    <button class="btn quiet sm" id="outBtn">Sign out</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="home">Overview</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="menu">Menu</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="sections">Sections</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="orders">Orders</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="qr">Table codes</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="settings">Settings</button>
+  </div>
+
+  <div class="wrap">
+    <section id="tab-home"></section>
+    <section id="tab-menu" hidden></section>
+    <section id="tab-sections" hidden></section>
+    <section id="tab-orders" hidden></section>
+    <section id="tab-qr" hidden></section>
+    <section id="tab-settings" hidden></section>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="editSheet" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="sheet-body" id="editBody"></div>
+  <div class="sheet-foot" id="editFoot"></div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+/* ==================================================================
+   Owner
+   ================================================================== */
+
+let D = { settings: {}, categories: [], menu: [] };
+let stats = { today: null, week: null, all: null };
+let orders = [];
+let tab = 'home';
+let draft = null;
+
+/* Small line icons for the overview cards. */
+const svgIco = d =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICO = {
+  rupee:   svgIco('<path d="M7 4h10M7 9h10M15.5 4c0 4-2.5 5-5.5 5h-3l8 10"/>'),
+  receipt: svgIco('<path d="M5 3v18l2.5-1.6L10 21l2-1.6L14 21l2.5-1.6L19 21V3z"/><path d="M9 8h6M9 12h6"/>'),
+  trend:   svgIco('<path d="M3 17l6-6 4 4 7-7"/><path d="M14 8h6v6"/>'),
+  stack:   svgIco('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
+  wallet:  svgIco('<path d="M3 7a2 2 0 0 1 2-2h12v4"/><path d="M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2z"/><circle cx="17" cy="14" r="1.2"/>'),
+  people:  svgIco('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/>')
+};
+
+const scrim = $('#scrim');
+const editSheet = $('#editSheet');
+const catName = id => (D.categories.find(c => c.id === id) || {}).name || '—';
+
+/* -------------------------------- boot -------------------------------- */
+
+(async function () {
+  if (Auth.token) {
+    try {
+      const r = await api('/api/auth/check');
+      if (r.role === 'admin') return start();
+    } catch (_) {}
+    Auth.clear();
+  }
+  mountGate({
+    role: 'admin',
+    title: 'Owner',
+    sub: 'Menu, prices, table codes and the day\u2019s numbers.',
+    onPass: start
+  });
+})();
+
+async function start() {
+  $('#app').hidden = false;
+  await loadAll();
+  liveStream(name => { if (name.startsWith('order')) loadStats().then(() => { if (tab === 'home') drawHome(); }); });
+}
+
+async function loadAll() {
+  try {
+    D = await api('/api/admin/data');
+    $$('[data-name]').forEach(e => e.textContent = D.settings.cafeName);
+    await loadStats();
+    render();
+  } catch (e) {
+    if (e.status === 401) { Auth.clear(); location.reload(); }
+    else toast(e.message, 'bad');
+  }
+}
+
+async function loadStats() {
+  const [t, w, a] = await Promise.all([
+    api('/api/stats?range=today'), api('/api/stats?range=7d'), api('/api/stats?range=all')
+  ]);
+  stats = { today: t, week: w, all: a };
+}
+
+$$('.tab').forEach(b => b.onclick = () => {
+  tab = b.dataset.tab;
+  $$('.tab').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  $$('.wrap > section').forEach(s => s.hidden = s.id !== 'tab-' + tab);
+  render();
+});
+
+function render() {
+  ({ home: drawHome, menu: drawMenu, sections: drawSections, orders: drawOrders, qr: drawQR, settings: drawSettings }[tab] || (() => {}))();
+}
+
+/* ------------------------------- overview ----------------------------- */
+
+function drawHome() {
+  const t = stats.today, w = stats.week, a = stats.all;
+  const maxDay = Math.max(1, ...w.series.map(s => s.revenue));
+  const topMax = Math.max(1, ...w.top.map(x => x.qty));
+
+  $('#tab-home').innerHTML = `
+    <h2 class="sec">Today at ${esc(D.settings.cafeName)}</h2>
+    <p class="sub">Everything guests order from the table codes lands here in real time.</p>
+
+    <div class="stats">
+      <div class="stat hero">
+        <span class="ico">${ICO.rupee}</span>
+        <div class="k">Revenue today</div><div class="v tabular">${money(t.revenue)}</div>
+        <div class="s">${t.count} orders · ${t.units} dishes</div>
+      </div>
+      <div class="stat a-money">
+        <span class="ico">${ICO.receipt}</span>
+        <div class="k">Average order</div><div class="v tabular">${money(t.avg)}</div>
+        <div class="s">per table visit</div>
+      </div>
+      <div class="stat a-week">
+        <span class="ico">${ICO.trend}</span>
+        <div class="k">Last 7 days</div><div class="v tabular">${money(w.revenue)}</div>
+        <div class="s">${w.count} orders</div>
+      </div>
+      <div class="stat a-all">
+        <span class="ico">${ICO.stack}</span>
+        <div class="k">All time</div><div class="v tabular">${money(a.revenue)}</div>
+        <div class="s">${a.count} orders</div>
+      </div>
+      <div class="stat a-due">
+        <span class="ico">${ICO.wallet}</span>
+        <div class="k">Bills open</div><div class="v tabular">${t.unpaid}</div>
+        <div class="s">not settled yet</div>
+      </div>
+      <div class="stat a-live">
+        <span class="ico">${ICO.people}</span>
+        <div class="k">Tables ordering</div><div class="v tabular">${t.live}</div>
+        <div class="s">scanning right now</div>
+      </div>
+    </div>
+
+    <div class="two">
+      <div class="panel">
+        <h3>Last seven days</h3>
+        <div class="days">
+          ${w.series.map((s, i) => `
+            <div class="d ${i === w.series.length - 1 ? 'today' : ''}">
+              <b class="tabular">${s.revenue ? money(s.revenue) : ''}</b>
+              <i style="height:${(s.revenue / maxDay) * 100}%"></i>
+              <span>${esc(s.label)}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Selling best this week</h3>
+        ${w.top.length ? w.top.map(x => `
+          <div class="barrow">
+            <span>${esc(x.name)}</span><b class="tabular">${x.qty} · ${money(x.revenue)}</b>
+            <span class="bg"><i style="width:${(x.qty / topMax) * 100}%"></i></span>
+          </div>`).join('') : `<p style="color:var(--muted);font-size:.88rem;margin:0">No sales recorded yet. Once tables start ordering, your best sellers show up here.</p>`}
+      </div>
+    </div>`;
+}
+
+/* --------------------------------- menu ------------------------------- */
+
+function drawMenu() {
+  $('#tab-menu').innerHTML = `
+    <div style="display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem">
+      <div style="flex:1;min-width:240px">
+        <h2 class="sec">Menu</h2>
+        <p class="sub" style="margin:0">Change a price, switch a dish off when you run out, or add something new. Guests see it the next time they open the menu.</p>
+      </div>
+      <button class="btn primary" id="newItem">Add a dish</button>
+    </div>
+
+    ${D.categories.map(c => {
+      const items = D.menu.filter(m => m.category === c.id);
+      return `<div class="mgroup">
+        <header>
+          <h3>${esc(c.name)}</h3>
+          <span class="count">${items.length} item${items.length === 1 ? '' : 's'}</span>
+        </header>
+        ${items.length ? items.map(m => `
+          <div class="mrow ${m.available === false ? 'hidden-item' : ''}">
+            <span class="art-frame">${m.image ? `<img src="${esc(m.image)}" alt="">` : artSvg(m.art)}</span>
+            <span class="nm">
+              <b><span class="diet ${m.veg ? '' : 'non'}"></span>${esc(m.name)}</b>
+              <small>${esc(m.desc || 'No description')}</small>
+            </span>
+            <span class="pr tabular">${money(m.price)}</span>
+            <label class="toggle" title="${m.available === false ? 'Off the menu' : 'On the menu'}">
+              <input type="checkbox" data-avail="${m.id}" ${m.available === false ? '' : 'checked'}>
+              <i></i>
+            </label>
+            <button class="btn ghost xs" data-edit="${m.id}">Edit</button>
+          </div>`).join('')
+        : `<p style="color:var(--muted);font-size:.86rem;margin:.2rem 0 0">Nothing in this section yet.</p>`}
+      </div>`;
+    }).join('')}`;
+
+  $('#newItem').onclick = () => openEditor(null);
+  $$('[data-edit]').forEach(b => b.onclick = () => openEditor(b.dataset.edit));
+  $$('[data-avail]').forEach(cb => cb.onchange = async () => {
+    try {
+      await api('/api/admin/item/' + cb.dataset.avail, { method: 'PATCH', body: { available: cb.checked } });
+      const m = D.menu.find(x => x.id === cb.dataset.avail);
+      m.available = cb.checked;
+      cb.closest('.mrow').classList.toggle('hidden-item', !cb.checked);
+      toast(cb.checked ? `${m.name} is back on` : `${m.name} taken off the menu`, 'good');
+    } catch (e) { toast(e.message, 'bad'); cb.checked = !cb.checked; }
+  });
+}
+
+function openEditor(id) {
+  const m = id ? D.menu.find(x => x.id === id) : null;
+  draft = m ? JSON.parse(JSON.stringify(m)) : {
+    name: '', desc: '', price: 0, category: D.categories[0].id,
+    veg: true, art: 'plate', image: '', options: [], addons: [], available: true
+  };
+  drawEditor(!!m);
+  openSheet(editSheet, scrim);
+}
+
+function drawEditor(isEdit) {
+  $('#editBody').innerHTML = `
+    <h2 style="font-size:1.28rem;margin:.2rem 0 1rem">${isEdit ? 'Edit dish' : 'Add a dish'}</h2>
+
+    <div class="field"><label for="e-name">Name</label>
+      <input class="input" id="e-name" data-autofocus value="${esc(draft.name)}" placeholder="Three Cheese Pasta"></div>
+
+    <div class="field" style="margin-top:.8rem"><label for="e-desc">Description</label>
+      <input class="input" id="e-desc" value="${esc(draft.desc)}" placeholder="One short line — what's in it"></div>
+
+    <div class="grid2" style="margin-top:.8rem">
+      <div class="field"><label for="e-price">Price (\u20B9)</label>
+        <input class="input tabular" id="e-price" type="number" min="0" step="5" value="${draft.price}"></div>
+      <div class="field"><label for="e-cat">Section</label>
+        <select class="select" id="e-cat">
+          ${D.categories.map(c => `<option value="${c.id}" ${c.id === draft.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+        </select></div>
+    </div>
+
+    <div class="grid2" style="margin-top:.8rem;align-items:end">
+      <div class="field"><label for="e-veg">Veg or non-veg</label>
+        <select class="select" id="e-veg">
+          <option value="1" ${draft.veg ? 'selected' : ''}>Veg</option>
+          <option value="0" ${!draft.veg ? 'selected' : ''}>Non-veg</option>
+        </select></div>
+      <div class="field"><label for="e-avail">On the menu</label>
+        <select class="select" id="e-avail">
+          <option value="1" ${draft.available !== false ? 'selected' : ''}>Yes, guests can order it</option>
+          <option value="0" ${draft.available === false ? 'selected' : ''}>No, hide for now</option>
+        </select></div>
+    </div>
+
+    <div class="field" style="margin-top:1.1rem">
+      <label for="e-img">Photo link</label>
+      <input class="input" id="e-img" value="${esc(draft.image)}" placeholder="Paste a link to your own photo (optional)">
+      <span class="hint">Leave this empty to use the drawn illustration below. Any photo you upload to your own site or Google Drive (shared publicly) works.</span>
+    </div>
+
+    <div class="field" style="margin-top:.9rem">
+      <label>Illustration</label>
+      <div class="artpick" id="e-art">
+        ${(window.ART_KEYS || []).map(k => `<button type="button" data-k="${k}" aria-pressed="${k === draft.art}" title="${k}">${artSvg(k)}</button>`).join('')}
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+      <label style="font-size:.78rem;font-weight:700;color:var(--forest-soft)">CHOICES (guest picks one)</label>
+      <button class="btn quiet xs" id="addGroup">Add a choice group</button>
+    </div>
+    <div id="groups"></div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin:1.1rem 0 .5rem">
+      <label style="font-size:.78rem;font-weight:700;color:var(--forest-soft)">EXTRAS (guest can tick several)</label>
+      <button class="btn quiet xs" id="addAddon">Add an extra</button>
+    </div>
+    <div class="rowlist" id="addons"></div>`;
+
+  $('#editFoot').innerHTML = `
+    <div style="display:flex;gap:.5rem">
+      ${isEdit ? `<button class="btn danger" id="delBtn">Delete</button>` : ''}
+      <button class="btn ghost" data-close style="flex:1">Cancel</button>
+      <button class="btn primary" id="saveBtn" style="flex:1.4">${isEdit ? 'Save changes' : 'Add to menu'}</button>
+    </div>`;
+
+  drawGroups(); drawAddons();
+
+  $('#e-art').onclick = e => {
+    const b = e.target.closest('[data-k]');
+    if (!b) return;
+    draft.art = b.dataset.k;
+    $$('#e-art button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.k === draft.art)));
+  };
+  $('#addGroup').onclick = () => { draft.options.push({ name: 'Choose one', required: true, choices: [{ label: '', price: 0 }] }); drawGroups(); };
+  $('#addAddon').onclick = () => { draft.addons.push({ label: '', price: 0 }); drawAddons(); };
+  $('#saveBtn').onclick = saveItem;
+  if (isEdit) $('#delBtn').onclick = deleteItem;
+}
+
+function drawGroups() {
+  $('#groups').innerHTML = draft.options.map((g, gi) => `
+    <div class="optgroup">
+      <div class="r" style="display:flex;gap:.4rem;margin-bottom:.45rem">
+        <input class="input" data-gname="${gi}" value="${esc(g.name)}" placeholder="Choice of pasta">
+        <button class="xbtn" data-gdel="${gi}" title="Remove group">\u00D7</button>
+      </div>
+      <div class="rowlist">
+        ${g.choices.map((c, ci) => `
+          <div class="r">
+            <input class="input" data-cl="${gi}.${ci}" value="${esc(c.label)}" placeholder="Penne">
+            <input class="input price tabular" type="number" step="5" data-cp="${gi}.${ci}" value="${c.price || 0}" placeholder="+0">
+            <button class="xbtn" data-cdel="${gi}.${ci}">\u00D7</button>
+          </div>`).join('')}
+      </div>
+      <button class="btn quiet xs" data-cadd="${gi}" style="margin-top:.45rem">Add a choice</button>
+    </div>`).join('') || `<p style="color:var(--muted);font-size:.83rem;margin:0">No choices. Use this for things like Penne or Spaghetti, Hot or Iced, Veg or Chicken.</p>`;
+
+  $$('[data-gname]').forEach(i => i.oninput = () => draft.options[+i.dataset.gname].name = i.value);
+  $$('[data-gdel]').forEach(b => b.onclick = () => { draft.options.splice(+b.dataset.gdel, 1); drawGroups(); });
+  $$('[data-cadd]').forEach(b => b.onclick = () => { draft.options[+b.dataset.cadd].choices.push({ label: '', price: 0 }); drawGroups(); });
+  $$('[data-cl]').forEach(i => i.oninput = () => { const [g, c] = i.dataset.cl.split('.'); draft.options[g].choices[c].label = i.value; });
+  $$('[data-cp]').forEach(i => i.oninput = () => { const [g, c] = i.dataset.cp.split('.'); draft.options[g].choices[c].price = Number(i.value) || 0; });
+  $$('[data-cdel]').forEach(b => b.onclick = () => { const [g, c] = b.dataset.cdel.split('.'); draft.options[g].choices.splice(c, 1); drawGroups(); });
+}
+
+function drawAddons() {
+  $('#addons').innerHTML = draft.addons.map((a, i) => `
+    <div class="r">
+      <input class="input" data-al="${i}" value="${esc(a.label)}" placeholder="Roasted Chicken">
+      <input class="input price tabular" type="number" step="5" data-ap="${i}" value="${a.price || 0}" placeholder="+0">
+      <button class="xbtn" data-adel="${i}">\u00D7</button>
+    </div>`).join('') || `<p style="color:var(--muted);font-size:.83rem;margin:0">No extras. Use this for add-ons like Parmesan +90 or Prawns +200.</p>`;
+
+  $$('[data-al]').forEach(i => i.oninput = () => draft.addons[+i.dataset.al].label = i.value);
+  $$('[data-ap]').forEach(i => i.oninput = () => draft.addons[+i.dataset.ap].price = Number(i.value) || 0);
+  $$('[data-adel]').forEach(b => b.onclick = () => { draft.addons.splice(+b.dataset.adel, 1); drawAddons(); });
+}
+
+async function saveItem() {
+  draft.name = $('#e-name').value.trim();
+  draft.desc = $('#e-desc').value.trim();
+  draft.price = Number($('#e-price').value) || 0;
+  draft.category = $('#e-cat').value;
+  draft.veg = $('#e-veg').value === '1';
+  draft.available = $('#e-avail').value === '1';
+  draft.image = $('#e-img').value.trim();
+  draft.options = draft.options.filter(g => g.name.trim() && g.choices.some(c => c.label.trim()))
+    .map(g => ({ ...g, choices: g.choices.filter(c => c.label.trim()) }));
+  draft.addons = draft.addons.filter(a => a.label.trim());
+
+  if (!draft.name) { toast('Give the dish a name', 'bad'); return; }
+
+  const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'Saving\u2026';
+  try {
+    if (draft.id) await api('/api/admin/item/' + draft.id, { method: 'PUT', body: draft });
+    else await api('/api/admin/item', { method: 'POST', body: draft });
+    closeSheet(editSheet, scrim);
+    toast(`${draft.name} saved`, 'good');
+    D = await api('/api/admin/data');
+    drawMenu();
+  } catch (e) { toast(e.message, 'bad'); btn.disabled = false; btn.textContent = 'Save changes'; }
+}
+
+async function deleteItem() {
+  if (!confirm(`Remove "${draft.name}" from the menu? This cannot be undone.`)) return;
+  try {
+    await api('/api/admin/item/' + draft.id, { method: 'DELETE' });
+    closeSheet(editSheet, scrim);
+    toast(`${draft.name} removed`, 'good');
+    D = await api('/api/admin/data');
+    drawMenu();
+  } catch (e) { toast(e.message, 'bad'); }
+}
+
+/* ------------------------------- sections ----------------------------- */
+
+function drawSections() {
+  $('#tab-sections').innerHTML = `
+    <h2 class="sec">Sections</h2>
+    <p class="sub">The headings guests scroll through — Espresso Bar, Pastas, Sweet Toast. Drag order is set by the arrows; hidden sections disappear from the guest menu without deleting any dishes.</p>
+    <div id="secList">
+      ${D.categories.map((c, i) => `
+        <div class="mrow">
+          <span class="art-frame">${artSvg(c.art)}</span>
+          <span class="nm" style="display:grid;gap:.35rem">
+            <input class="input" data-sn="${i}" value="${esc(c.name)}" style="padding:.45rem .6rem;font-weight:700">
+            <input class="input" data-sd="${i}" value="${esc(c.note || '')}" placeholder="Small note under the heading (optional)" style="padding:.4rem .6rem;font-size:.83rem">
+          </span>
+          <label class="toggle" title="Show to guests"><input type="checkbox" data-sh="${i}" ${c.hidden ? '' : 'checked'}><i></i></label>
+          <span style="display:grid;gap:.15rem">
+            <button class="btn ghost xs" data-up="${i}" ${i === 0 ? 'disabled' : ''}>\u2191</button>
+            <button class="btn ghost xs" data-dn="${i}" ${i === D.categories.length - 1 ? 'disabled' : ''}>\u2193</button>
+          </span>
+        </div>`).join('')}
+    </div>
+    <div style="display:flex;gap:.6rem;margin-top:1rem">
+      <button class="btn quiet" id="addSec">Add a section</button>
+      <button class="btn primary" id="saveSecs">Save sections</button>
+    </div>`;
+
+  $$('[data-sn]').forEach(i => i.oninput = () => D.categories[+i.dataset.sn].name = i.value);
+  $$('[data-sd]').forEach(i => i.oninput = () => D.categories[+i.dataset.sd].note = i.value);
+  $$('[data-sh]').forEach(i => i.onchange = () => D.categories[+i.dataset.sh].hidden = !i.checked);
+  $$('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [D.categories[i - 1], D.categories[i]] = [D.categories[i], D.categories[i - 1]]; drawSections(); });
+  $$('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; [D.categories[i + 1], D.categories[i]] = [D.categories[i], D.categories[i + 1]]; drawSections(); });
+  $('#addSec').onclick = () => { D.categories.push({ name: 'New section', note: '', art: 'plate', hidden: false }); drawSections(); };
+  $('#saveSecs').onclick = async () => {
+    try {
+      const r = await api('/api/admin/categories', { method: 'PUT', body: { categories: D.categories } });
+      D.categories = r.categories;
+      toast('Sections saved', 'good');
+      drawSections();
+    } catch (e) { toast(e.message, 'bad'); }
+  };
+}
+
+/* -------------------------------- orders ------------------------------ */
+
+let oScope = 'today', oQ = '';
+
+async function drawOrders() {
+  try { orders = (await api(`/api/orders?scope=${oScope}&q=${encodeURIComponent(oQ)}`)).orders; }
+  catch (e) { return toast(e.message, 'bad'); }
+
+  const sum = orders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + o.total, 0);
+
+  $('#tab-orders').innerHTML = `
+    <h2 class="sec">Orders</h2>
+    <p class="sub">Every order placed from a table code, with what was in it and how it was settled.</p>
+    <div class="toolbar">
+      <select class="select" id="oScope" style="max-width:170px">
+        <option value="today" ${oScope === 'today' ? 'selected' : ''}>Today</option>
+        <option value="active" ${oScope === 'active' ? 'selected' : ''}>Still open</option>
+        <option value="all" ${oScope === 'all' ? 'selected' : ''}>Everything</option>
+      </select>
+      <input class="input" id="oQ" style="max-width:250px" placeholder="Search table, order no. or dish" value="${esc(oQ)}">
+      <span class="spacer"></span>
+      <span style="font-size:.86rem;font-weight:700">${orders.length} orders · <span class="tabular">${money(sum)}</span></span>
+      <a class="btn quiet sm" href="/api/admin/export?token=${encodeURIComponent(Auth.token)}">Download CSV</a>
+    </div>
+    ${orders.length ? `<table class="ledger tabular">
+      <thead><tr><th>No.</th><th>Table</th><th>When</th><th>Items</th><th>Total</th><th>Stage</th><th>Bill</th><th></th></tr></thead>
+      <tbody>${orders.map(o => `<tr>
+        <td><b>#${String(o.num).padStart(3, '0')}</b></td>
+        <td>${esc(o.table)}</td>
+        <td>${hhmm(o.placedAt)}<br><small style="color:var(--muted)">${new Date(o.placedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</small></td>
+        <td style="max-width:300px;color:var(--forest-soft);font-size:.83rem">${esc(o.items.map(i => i.qty + '\u00D7 ' + i.name).join(', '))}</td>
+        <td><b>${money(o.total)}</b></td>
+        <td><span class="pill ${o.status}">${esc(o.status)}</span></td>
+        <td><span class="pill ${o.paid ? 'paid' : 'due'}">${o.paid ? esc(o.paymentMode || 'paid') : 'open'}</span></td>
+        <td><button class="btn danger xs" data-del="${o.id}">Delete</button></td>
+      </tr>`).join('')}</tbody></table>`
+    : `<div class="empty"><span class="art-frame">${artSvg('plate')}</span><h3>No orders here</h3><p>Change the filter above, or wait for the first table to order.</p></div>`}`;
+
+  $('#oScope').onchange = e => { oScope = e.target.value; drawOrders(); };
+  const q = $('#oQ');
+  let t;
+  q.oninput = () => { clearTimeout(t); t = setTimeout(() => { oQ = q.value; drawOrders(); }, 350); };
+  $$('[data-del]').forEach(b => b.onclick = async () => {
+    if (!confirm('Delete this order permanently? It will disappear from your totals.')) return;
+    try { await api('/api/orders/' + b.dataset.del, { method: 'DELETE' }); toast('Order deleted', 'good'); await loadStats(); drawOrders(); }
+    catch (e) { toast(e.message, 'bad'); }
+  });
+}
+
+/* --------------------------------- QR --------------------------------- */
+
+function drawQR() {
+  const base = location.origin;
+  const qr = (data, size = 300) =>
+    `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=8&color=14503C&bgcolor=FBF3B4&data=${encodeURIComponent(data)}`;
+  const n = Math.min(D.settings.tableCount || 16, 40);
+
+  $('#tab-qr').innerHTML = `
+    <h2 class="sec">Table codes</h2>
+    <p class="sub">Print a code for each table. When a guest scans it, the menu opens with their table already filled in and stays open for
+      ${D.settings.sessionMinutes} minutes. After that they scan again — that's what keeps old sessions from piling up.</p>
+
+    <div class="panel" style="margin-bottom:1.4rem">
+      <h3>One code for the whole cafe</h3>
+      <div style="display:flex;gap:1.3rem;align-items:center;flex-wrap:wrap">
+        <img src="${qr(base + '/')}" alt="QR code for the guest menu" style="width:150px;height:150px;border-radius:10px">
+        <div style="flex:1;min-width:230px">
+          <p style="margin:0 0 .5rem;font-size:.9rem;line-height:1.6">Guests pick their own table number after scanning. Good for a single code at the counter or on a standee.</p>
+          <code style="font-size:.82rem;background:var(--paper-2);padding:.4rem .6rem;border-radius:6px;display:inline-block;word-break:break-all">${esc(base)}/</code>
+        </div>
+      </div>
+      <p style="font-size:.78rem;color:var(--muted);margin:1rem 0 0;line-height:1.6">
+        Right-click any code to save the image. If you put this online later, regenerate the codes so they point at your live web address instead of this one.
+      </p>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:.9rem">
+      <h3 style="font-size:1.05rem">A code per table</h3>
+      <span class="spacer"></span>
+      <button class="btn quiet sm no-print" onclick="window.print()">Print this sheet</button>
+    </div>
+    <div class="qrgrid">
+      ${Array.from({ length: n }, (_, i) => {
+        const url = `${base}/?table=${i + 1}`;
+        return `<div class="qrcard">
+          <img src="${qr(url, 260)}" alt="QR code for table ${i + 1}" loading="lazy">
+          <div class="t">Table ${i + 1}</div>
+          <div class="u">${esc(url)}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+/* ------------------------------- settings ----------------------------- */
+
+function drawSettings() {
+  const s = D.settings;
+  $('#tab-settings').innerHTML = `
+    <h2 class="sec">Settings</h2>
+    <p class="sub">Cafe details, how long a table code stays open, and what gets added to the bill.</p>
+
+    <div class="panel" style="margin-bottom:1rem">
+      <h3>The cafe</h3>
+      <div class="grid2">
+        <div class="field"><label for="s-name">Name</label><input class="input" id="s-name" value="${esc(s.cafeName)}"></div>
+        <div class="field"><label for="s-tag">Line under the name</label><input class="input" id="s-tag" value="${esc(s.tagline)}"></div>
+        <div class="field"><label for="s-addr">Address on the bill</label><input class="input" id="s-addr" value="${esc(s.address)}"></div>
+        <div class="field"><label for="s-phone">Phone</label><input class="input" id="s-phone" value="${esc(s.phone)}"></div>
+        <div class="field"><label for="s-upi">UPI ID on the bill</label><input class="input" id="s-upi" value="${esc(s.upiId)}" placeholder="tangerrine@okbank"></div>
+        <div class="field"><label for="s-tables">How many tables</label><input class="input tabular" id="s-tables" type="number" min="1" max="200" value="${s.tableCount}">
+          <span class="hint">Sets how many table codes get generated.</span></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:1rem">
+      <h3>Ordering window</h3>
+      <div class="grid2">
+        <div class="field"><label for="s-mins">Minutes a code stays open</label>
+          <input class="input tabular" id="s-mins" type="number" min="1" max="720" value="${s.sessionMinutes}">
+          <span class="hint">After this, the guest sees "your table has closed" and scans again.</span></div>
+        <div class="field"><label for="s-open">Taking orders</label>
+          <select class="select" id="s-open">
+            <option value="1" ${s.acceptingOrders ? 'selected' : ''}>Yes, kitchen is open</option>
+            <option value="0" ${!s.acceptingOrders ? 'selected' : ''}>No, pause all ordering</option>
+          </select></div>
+      </div>
+      <div class="field" style="margin-top:.8rem"><label for="s-closed">What guests see when ordering is paused</label>
+        <input class="input" id="s-closed" value="${esc(s.closedMessage)}"></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:1rem">
+      <h3>On the bill</h3>
+      <div class="grid2">
+        <div class="field"><label for="s-taxlabel">Tax name</label><input class="input" id="s-taxlabel" value="${esc(s.taxLabel)}"></div>
+        <div class="field"><label for="s-tax">Tax %</label><input class="input tabular" id="s-tax" type="number" min="0" max="40" step="0.5" value="${s.taxPercent}"></div>
+        <div class="field"><label for="s-svc">Service charge %</label><input class="input tabular" id="s-svc" type="number" min="0" max="30" step="0.5" value="${s.serviceChargePercent}">
+          <span class="hint">Set to 0 if you don't add one.</span></div>
+      </div>
+    </div>
+
+    <button class="btn primary" id="saveSet">Save settings</button>
+
+    <hr class="divider" style="margin:2.2rem 0 1.4rem">
+
+    <div class="danger-zone">
+      <h3 style="font-size:1.02rem;color:var(--berry);margin-bottom:.4rem">Clearing things out</h3>
+      <p style="font-size:.86rem;color:var(--muted);margin:0 0 1rem;line-height:1.6">
+        These cannot be undone. Download your CSV from the Orders tab first if you want a copy.
+      </p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn danger sm" data-reset="orders">Clear all orders</button>
+        <button class="btn danger sm" data-reset="sessions">Close all open tables</button>
+        <button class="btn danger sm" data-reset="menu">Reset menu to the printed one</button>
+      </div>
+    </div>`;
+
+  $('#saveSet').onclick = async () => {
+    const body = {
+      cafeName: $('#s-name').value, tagline: $('#s-tag').value, address: $('#s-addr').value,
+      phone: $('#s-phone').value, upiId: $('#s-upi').value, tableCount: $('#s-tables').value,
+      sessionMinutes: $('#s-mins').value, acceptingOrders: $('#s-open').value === '1',
+      closedMessage: $('#s-closed').value, taxLabel: $('#s-taxlabel').value,
+      taxPercent: $('#s-tax').value, serviceChargePercent: $('#s-svc').value
+    };
+    try {
+      D.settings = await api('/api/admin/settings', { method: 'PUT', body });
+      $$('[data-name]').forEach(e => e.textContent = D.settings.cafeName);
+      toast('Settings saved', 'good');
+    } catch (e) { toast(e.message, 'bad'); }
+  };
+
+  $$('[data-reset]').forEach(b => b.onclick = async () => {
+    const what = b.dataset.reset;
+    const words = { orders: 'delete every order and reset your totals', sessions: 'close every table that is scanning right now', menu: 'wipe your edits and restore the original printed menu' };
+    if (!confirm(`This will ${words[what]}. Continue?`)) return;
+    try {
+      await api('/api/admin/reset', { method: 'POST', body: { what } });
+      toast('Done', 'good');
+      await loadAll();
+    } catch (e) { toast(e.message, 'bad'); }
+  });
+}
+
+/* -------------------------------- chrome ------------------------------ */
+
+scrim.onclick = () => closeSheet(editSheet, scrim);
+document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeSheet(editSheet, scrim); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(editSheet, scrim); });
+$('#outBtn').onclick = () => { Auth.clear(); location.reload(); };
+</script>
+</body>
+</html>
