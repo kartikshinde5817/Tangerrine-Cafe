@@ -79,6 +79,15 @@ are scanning right now.
 Guests follow the same three stages on their own phone, so nobody has to ask
 how long the food will be.
 
+**Looking back — the Orders tab** — switch between **Day** and **Month**, pick
+one from the date box, and you get every order in it with the totals across the
+top: how many orders, what was taken, what's been settled and by which method,
+and what's still owed. The search box narrows what's on screen by table, order
+number, guest name or dish. **Today** (or **This month**) jumps back to now.
+
+Old orders open their bill the same way today's do, so you can look one up when
+a guest asks about a charge from last week.
+
 **Finding a section** — every section is listed as a chip above the menu. Once
 the guest scrolls, that list folds away so it isn't sitting on top of the food,
 leaving a button that names the section they're in; tapping it brings the list
@@ -162,6 +171,27 @@ somewhere safe now and then and you have a full backup.
 
 To start the menu over from the printed one: Settings → *Reset menu to the
 printed one*. That leaves your orders alone.
+
+### How long orders are kept
+
+**Six months.** Anything older is deleted — when the app starts, and once a day
+while it's running. It stops the file growing forever and stops old guest names
+sitting around after they're any use.
+
+Six months is also exactly how far back the counter's **Orders** tab can
+search. Change it under **Settings → Keeping records → Months of orders to
+keep**; `0` keeps everything for good.
+
+The app tells you what it removed at startup:
+
+```
+  Cleared 4 order(s) older than 6 months
+```
+
+**Deleted is deleted** — there's no undo, and it happens on its own. If you
+need last year's numbers for your accounts, pull **Orders → Download CSV**
+before the months run out. The CSV can be filtered to one day or one month, so
+saving each month as you finish it is an easy habit.
 
 ---
 

@@ -738,6 +738,20 @@ function drawSettings() {
     </div>
 
     <div class="panel" style="margin-bottom:1rem">
+      <h3>Keeping records</h3>
+      <div class="grid2">
+        <div class="field"><label for="s-keep">Months of orders to keep</label>
+          <input class="input tabular" id="s-keep" type="number" min="0" max="60" value="${s.retentionMonths ?? 6}">
+          <span class="hint">Anything older is deleted, once a day and at startup. <b>0 keeps everything.</b>
+            Download the CSV first if you need it for your accounts — deleted is deleted.</span></div>
+        <div class="field"><label>Right now</label>
+          <p class="hint" style="margin:.35rem 0 0">
+            The counter's <b>Orders</b> tab searches any single day or month inside this window.
+            Set it shorter and older days stop being searchable.</p></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:1rem">
       <h3>On the bill</h3>
       <div class="grid2">
         <div class="field"><label for="s-taxlabel">Tax name</label><input class="input" id="s-taxlabel" value="${esc(s.taxLabel)}"></div>
@@ -769,7 +783,8 @@ function drawSettings() {
       phone: $('#s-phone').value, upiId: $('#s-upi').value, tableCount: $('#s-tables').value,
       sessionMinutes: $('#s-mins').value, acceptingOrders: $('#s-open').value === '1',
       closedMessage: $('#s-closed').value, taxLabel: $('#s-taxlabel').value,
-      taxPercent: $('#s-tax').value, serviceChargePercent: $('#s-svc').value
+      taxPercent: $('#s-tax').value, serviceChargePercent: $('#s-svc').value,
+      retentionMonths: $('#s-keep').value
     };
     try {
       D.settings = await api('/api/admin/settings', { method: 'PUT', body });

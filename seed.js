@@ -309,6 +309,8 @@ const DEFAULT_SETTINGS = {
   taxLabel: 'GST',
   serviceChargePercent: 0,
   tableCount: 16,
+  // how long finished orders are kept before being cleared out. 0 = forever.
+  retentionMonths: 6,
   currency: '\u20B9',
   acceptingOrders: true,
   closedMessage: 'The kitchen is closed right now. Please check with our team.'

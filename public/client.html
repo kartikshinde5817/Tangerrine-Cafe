@@ -144,9 +144,35 @@
   .t-acts .btn { flex: 1; min-width: 96px; }
 
   /* ------------------------------- ledger ----------------------------- */
-  .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; }
   .toolbar .input, .toolbar .select { background: rgba(251,243,180,.08); border-color: rgba(251,243,180,.2); color: var(--butter); max-width: 230px; }
   .toolbar .input::placeholder { color: rgba(251,243,180,.45); }
+  /* without this the native calendar icon is drawn dark-on-dark */
+  .toolbar input[type="date"], .toolbar input[type="month"] { color-scheme: dark; max-width: 190px; }
+
+  /* day / month switch */
+  .seg { display: inline-flex; background: rgba(251,243,180,.08); border: 1px solid rgba(251,243,180,.2); border-radius: 999px; padding: 2px; }
+  .seg button {
+    border: 0; background: none; cursor: pointer; border-radius: 999px;
+    padding: .42rem .95rem; font-size: .8rem; font-weight: 700; color: rgba(251,243,180,.7);
+  }
+  .seg button[aria-pressed="true"] { background: var(--butter); color: var(--forest-deep); }
+  .range-note { font-size: .78rem; color: rgba(251,243,180,.5); font-weight: 600; }
+
+  /* The shared buttons and pills are drawn for the guest's light pages. In the
+     ledger they sit straight on the dark ground, so they need their own set.
+     Scoped to #tab-ledger: the board's tickets and the printable bill are
+     light, and must keep the originals. */
+  #tab-ledger .btn.ghost {
+    --fg: var(--butter);
+    background: rgba(251,243,180,.07); border-color: rgba(251,243,180,.28);
+  }
+  #tab-ledger .btn.ghost:hover { background: rgba(251,243,180,.18); }
+  table.ledger .pill.completed { background: rgba(251,243,180,.14); color: rgba(251,243,180,.85); }
+  table.ledger .pill.preparing { background: #E8B94A; color: #4A3208; }
+  table.ledger .pill.cancelled { background: rgba(178,58,58,.32); color: #FFD6D6; }
+  table.ledger .pill.paid { background: rgba(99,209,154,.22); color: #9BE9C2; }
+  table.ledger .pill.due  { background: rgba(224,123,57,.3); color: #FFCFA8; }
 
   table.ledger { width: 100%; border-collapse: collapse; font-size: .88rem; }
   table.ledger th {
@@ -219,7 +245,7 @@
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-tab="board">Live board <span class="badge" id="liveCount">0</span></button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="ledger">Today's orders</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ledger">Orders</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="summary">Day summary</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="tables">Open tables</button>
   </div>
@@ -319,13 +345,14 @@ function onLive(name, payload) {
     toast(`New order · Table ${payload.table}`, 'good');
     render();
     loadStats();
+    refreshLedgerIfLive();
   } else if (name === 'order:update') {
     const i = orders.findIndex(o => o.id === payload.id);
     if (i >= 0) orders[i] = payload; else orders.unshift(payload);
-    render(); loadStats();
+    render(); loadStats(); refreshLedgerIfLive();
   } else if (name === 'order:delete') {
     orders = orders.filter(o => o.id !== payload.id);
-    render(); loadStats();
+    render(); loadStats(); refreshLedgerIfLive();
   } else if (name === 'settings') {
     settings = payload;
   }
@@ -333,6 +360,12 @@ function onLive(name, payload) {
 
 async function loadStats() {
   try { stats = await api('/api/stats?range=today'); if (tab === 'summary') drawSummary(); } catch (_) {}
+}
+
+/* An order that just changed only shows up in the ledger if the ledger happens
+   to be looking at today. Anything older cannot have moved. */
+function refreshLedgerIfLive() {
+  if (tab === 'ledger' && Ledger.orders !== null && ledgerIsNow()) fetchLedger();
 }
 
 /* -------------------------------- tabs -------------------------------- */
@@ -445,7 +478,8 @@ document.addEventListener('click', async e => {
 /* --------------------------------- bill ------------------------------- */
 
 function showBill(id) {
-  const o = orders.find(x => x.id === id);
+  // it may be a today's order off the board, or an old one pulled up by date
+  const o = orders.find(x => x.id === id) || (Ledger.orders || []).find(x => x.id === id);
   if (!o) return;
   $('#billBody').innerHTML = `
     <div class="bill-head">
@@ -490,38 +524,152 @@ function showBill(id) {
 scrim.onclick = () => closeSheet(billSheet, scrim);
 
 /* -------------------------------- ledger ------------------------------ */
+/* Any single day or any single month, fetched from the server rather than
+   filtered out of the live board \u2014 the board only ever holds today. */
 
-let ledgerQ = '';
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const isoMonth = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+const Ledger = {
+  mode: 'day',
+  date: isoDay(new Date()),
+  month: isoMonth(new Date()),
+  q: '',
+  orders: null,          // null until the first fetch lands
+  summary: null,
+  meta: {},
+  loading: false
+};
+
+// is the picked range the one the live board is also showing?
+const ledgerIsNow = () => Ledger.mode === 'day'
+  ? Ledger.date === isoDay(new Date())
+  : Ledger.month === isoMonth(new Date());
+
+async function fetchLedger() {
+  Ledger.loading = true;
+  drawLedger();
+  const url = Ledger.mode === 'day'
+    ? `/api/orders?scope=day&date=${encodeURIComponent(Ledger.date)}`
+    : `/api/orders?scope=month&month=${encodeURIComponent(Ledger.month)}`;
+  try {
+    const r = await api(url);
+    Ledger.orders = r.orders;
+    Ledger.summary = r.summary;
+    Ledger.meta = { truncated: r.truncated, oldest: r.oldest, retentionMonths: r.retentionMonths };
+  } catch (e) {
+    Ledger.orders = [];
+    Ledger.summary = null;
+    toast('Could not load those orders', 'bad');
+  }
+  Ledger.loading = false;
+  drawLedger();
+}
+
+function rangeLabel() {
+  if (Ledger.mode === 'month') {
+    const [y, m] = Ledger.month.split('-');
+    return new Date(+y, +m - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  }
+  const [y, m, d] = Ledger.date.split('-');
+  const when = new Date(+y, +m - 1, +d);
+  return when.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+    + (Ledger.date === isoDay(new Date()) ? ' \u00B7 today' : '');
+}
+
 function drawLedger() {
-  const list = orders.filter(o => !ledgerQ ||
-    String(o.num).includes(ledgerQ) ||
-    String(o.table).toLowerCase().includes(ledgerQ.toLowerCase()) ||
-    o.items.some(i => i.name.toLowerCase().includes(ledgerQ.toLowerCase())));
+  if (Ledger.orders === null && !Ledger.loading) return fetchLedger();
+
+  const q = Ledger.q.toLowerCase();
+  const list = (Ledger.orders || []).filter(o => !q ||
+    String(o.num).includes(q) ||
+    String(o.table).toLowerCase().includes(q) ||
+    (o.customerName || '').toLowerCase().includes(q) ||
+    o.items.some(i => i.name.toLowerCase().includes(q)));
+
+  const s = Ledger.summary;
+  const keep = Ledger.meta.retentionMonths;
 
   $('#tab-ledger').innerHTML = `
     <div class="toolbar">
-      <input class="input" id="lq" placeholder="Search table, order no. or dish" value="${esc(ledgerQ)}">
-      <span class="spacer"></span>
-      <span style="align-self:center;font-size:.84rem;color:var(--sage-wall);font-weight:700">
-        ${list.length} order${list.length === 1 ? '' : 's'} today
+      <span class="seg" role="group" aria-label="Search by day or by month">
+        <button data-mode="day" aria-pressed="${Ledger.mode === 'day'}">Day</button>
+        <button data-mode="month" aria-pressed="${Ledger.mode === 'month'}">Month</button>
       </span>
+      ${Ledger.mode === 'day'
+        ? `<input class="input" type="date" id="lpick" value="${esc(Ledger.date)}"
+             max="${isoDay(new Date())}" ${Ledger.meta.oldest ? `min="${esc(Ledger.meta.oldest)}"` : ''}>`
+        : `<input class="input" type="month" id="lpick" value="${esc(Ledger.month)}"
+             max="${isoMonth(new Date())}" ${Ledger.meta.oldest ? `min="${esc(Ledger.meta.oldest.slice(0, 7))}"` : ''}>`}
+      <button class="btn ghost xs" id="lnow">${Ledger.mode === 'day' ? 'Today' : 'This month'}</button>
+      <input class="input" id="lq" placeholder="Search table, order no., guest or dish" value="${esc(Ledger.q)}">
+      <span class="spacer"></span>
+      <span class="range-note">${esc(rangeLabel())}</span>
     </div>
+
+    ${Ledger.loading ? '<p class="range-note">Loading\u2026</p>' : ''}
+
+    ${s ? `<div class="stats">
+      <div class="stat"><div class="k">Orders</div><div class="v tabular">${s.count}</div>
+        <div class="s">${s.units} item${s.units === 1 ? '' : 's'}${s.cancelled ? ` \u00B7 ${s.cancelled} cancelled` : ''}</div></div>
+      <div class="stat accent"><div class="k">Taken</div><div class="v tabular">${money(s.revenue)}</div>
+        <div class="s">${money(s.avg)} average</div></div>
+      <div class="stat"><div class="k">Settled</div><div class="v tabular">${money(s.settled)}</div>
+        <div class="s">${Object.keys(s.modes).length ? esc(Object.entries(s.modes).map(([k, v]) => `${k} ${money(v)}`).join(' \u00B7 ')) : 'nothing settled yet'}</div></div>
+      <div class="stat"><div class="k">Still owed</div><div class="v tabular">${money(s.due)}</div>
+        <div class="s">${s.dueCount} open bill${s.dueCount === 1 ? '' : 's'}</div></div>
+    </div>` : ''}
+
     ${list.length ? `<table class="ledger tabular">
-      <thead><tr><th>No.</th><th>Table</th><th>Time</th><th>Items</th><th>Total</th><th>Stage</th><th>Bill</th><th></th></tr></thead>
+      <thead><tr><th>No.</th><th>Table</th><th>${Ledger.mode === 'month' ? 'When' : 'Time'}</th><th>Items</th><th>Total</th><th>Stage</th><th>Bill</th><th></th></tr></thead>
       <tbody>${list.map(o => `<tr>
         <td><b>#${String(o.num).padStart(3, '0')}</b></td>
         <td>${esc(o.table)}</td>
-        <td>${hhmm(o.placedAt)}</td>
+        <td>${Ledger.mode === 'month'
+              ? esc(new Date(o.placedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' ' + hhmm(o.placedAt))
+              : hhmm(o.placedAt)}</td>
         <td class="dishes">${esc(o.items.map(i => i.qty + '\u00D7 ' + i.name).join(', '))}</td>
         <td><b>${money(o.total)}</b></td>
         <td><span class="pill ${o.status}">${esc(o.status)}</span></td>
         <td><span class="pill ${o.paid ? 'paid' : 'due'}">${o.paid ? esc(o.paymentMode || 'paid') : 'open'}</span></td>
         <td><button class="btn ghost xs" data-bill="${o.id}">Open</button></td>
-      </tr>`).join('')}</tbody></table>`
-    : `<div class="empty-dark"><span class="art-frame">${artSvg('plate')}</span><h3>No orders match</h3><p>Try a different table number or dish name.</p></div>`}`;
+      </tr>`).join('')}</tbody></table>
+      ${Ledger.meta.truncated ? '<p class="range-note" style="margin-top:.8rem">Showing the first 600. Narrow it down with the search box, or pick a single day.</p>' : ''}`
+    : Ledger.loading ? ''
+    : `<div class="empty-dark"><span class="art-frame">${artSvg('plate')}</span>
+        <h3>${Ledger.q ? 'No orders match' : 'Nothing for ' + esc(rangeLabel().replace(' \u00B7 today', ''))}</h3>
+        <p>${Ledger.q ? 'Try a different table number, guest or dish.'
+             : keep ? `Orders are kept for ${keep} months, so anything older than that has been cleared.`
+                    : 'Pick another day or month.'}</p></div>`}`;
 
-  const q = $('#lq');
-  q.oninput = () => { ledgerQ = q.value; drawLedger(); const n = $('#lq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
+  $$('#tab-ledger [data-mode]').forEach(b => b.onclick = () => {
+    if (Ledger.mode === b.dataset.mode) return;
+    Ledger.mode = b.dataset.mode;
+    fetchLedger();
+  });
+
+  const pick = $('#lpick');
+  pick.onchange = () => {
+    if (!pick.value) return;
+    if (Ledger.mode === 'day') Ledger.date = pick.value; else Ledger.month = pick.value;
+    fetchLedger();
+  };
+
+  $('#lnow').onclick = () => {
+    const now = new Date();
+    if (Ledger.mode === 'day') Ledger.date = isoDay(now); else Ledger.month = isoMonth(now);
+    fetchLedger();
+  };
+
+  // filtering is local to what we already fetched, so it can redraw on each key
+  const box = $('#lq');
+  box.oninput = () => {
+    Ledger.q = box.value;
+    drawLedger();
+    const n = $('#lq');
+    n.focus();
+    n.setSelectionRange(n.value.length, n.value.length);
+  };
 }
 
 /* -------------------------------- summary ----------------------------- */

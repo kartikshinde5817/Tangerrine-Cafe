@@ -83,6 +83,28 @@ function migrateStatuses() {
   if (n) { saveDb(true); console.log(`  Moved ${n} older order(s) onto the three-stage board`); }
 }
 
+/* Orders are kept for a fixed number of months and then cleared out, so the
+   file does not grow forever and old customer names do not sit around after
+   they are any use. Returns how many went. */
+function retentionCutoff() {
+  const months = Number(db.settings.retentionMonths);
+  if (!Number.isFinite(months) || months <= 0) return 0;   // 0 means keep everything
+  const d = new Date();
+  d.setMonth(d.getMonth() - months);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+}
+
+function purgeOldOrders() {
+  const cutoff = retentionCutoff();
+  if (!cutoff) return 0;
+  const before = db.orders.length;
+  db.orders = db.orders.filter(o => o.placedAt >= cutoff);
+  const gone = before - db.orders.length;
+  if (gone) saveDb(true);
+  return gone;
+}
+
 function loadDb() {
   try { fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true }); } catch (_) {}
   try {
@@ -91,7 +113,9 @@ function loadDb() {
     db = { ...freshDb(), ...parsed };
     db.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
     migrateStatuses();
+    const gone = purgeOldOrders();
     console.log(`  Loaded ${db.menu.length} menu items and ${db.orders.length} orders from data.json`);
+    if (gone) console.log(`  Cleared ${gone} order(s) older than ${db.settings.retentionMonths} months`);
   } catch (err) {
     db = freshDb();
     saveDb(true);
@@ -182,6 +206,12 @@ function purgeSessions() {
 }
 setInterval(purgeSessions, 1000 * 60 * 15);
 
+// a cafe laptop can stay on for weeks, so sweep once a day rather than only at boot
+setInterval(() => {
+  const gone = purgeOldOrders();
+  if (gone) console.log(`  Cleared ${gone} order(s) past the ${db.settings.retentionMonths}-month mark`);
+}, 1000 * 60 * 60 * 24);
+
 /* ------------------------------ live stream ------------------------------ */
 
 const streams = new Set();
@@ -248,6 +278,54 @@ function priceOrder(rawItems) {
   const tax = round2((subtotal + service) * (db.settings.taxPercent || 0) / 100);
   const total = round2(subtotal + service + tax);
   return { items, subtotal, service, tax, total };
+}
+
+/* ---------------------- picking a day or a month ---------------------- */
+
+/* Both take what the date pickers send — "2026-08-26" and "2026-08" — and
+   return [start, end) in local time. A bad or missing value falls back to
+   today / this month rather than returning nothing. */
+function dayWindow(date) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date || ''));
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
+  d.setHours(0, 0, 0, 0);
+  const end = new Date(d);
+  end.setDate(end.getDate() + 1);
+  return [d.getTime(), end.getTime()];
+}
+
+function monthWindow(month) {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(month || ''));
+  const now = new Date();
+  const d = m ? new Date(+m[1], +m[2] - 1, 1) : new Date(now.getFullYear(), now.getMonth(), 1);
+  d.setHours(0, 0, 0, 0);
+  const end = new Date(d);
+  end.setMonth(end.getMonth() + 1);
+  return [d.getTime(), end.getTime()];
+}
+
+/* The line the counter reads at a glance: how many, how much, how much of it
+   is still owed. Cancelled orders count for nothing. */
+function summarise(list) {
+  const live = list.filter(o => o.status !== 'cancelled');
+  const settled = live.filter(o => o.paid);
+  const modes = {};
+  for (const o of settled) {
+    const key = o.paymentMode || 'Other';
+    modes[key] = round2((modes[key] || 0) + o.total);
+  }
+  const revenue = round2(live.reduce((s, o) => s + o.total, 0));
+  return {
+    count: live.length,
+    cancelled: list.length - live.length,
+    revenue,
+    units: live.reduce((s, o) => s + o.items.reduce((n, i) => n + i.qty, 0), 0),
+    avg: live.length ? round2(revenue / live.length) : 0,
+    settled: round2(settled.reduce((s, o) => s + o.total, 0)),
+    due: round2(live.filter(o => !o.paid).reduce((s, o) => s + o.total, 0)),
+    dueCount: live.filter(o => !o.paid).length,
+    modes
+  };
 }
 
 /* ------------------------------ stats ------------------------------ */
@@ -499,6 +577,12 @@ async function api(req, res, pathname, query) {
       list = list.filter(o => o.placedAt >= t.getTime());
     } else if (scope === 'active') {
       list = list.filter(o => ['new', 'preparing'].includes(o.status) || (o.status === 'completed' && !o.paid));
+    } else if (scope === 'day') {
+      const [from, to] = dayWindow(query.date);
+      list = list.filter(o => o.placedAt >= from && o.placedAt < to);
+    } else if (scope === 'month') {
+      const [from, to] = monthWindow(query.month);
+      list = list.filter(o => o.placedAt >= from && o.placedAt < to);
     } else if (scope === 'range' && query.from) {
       const from = new Date(query.from).getTime();
       const to = query.to ? new Date(query.to).getTime() + 86400000 : Date.now();
@@ -513,7 +597,15 @@ async function api(req, res, pathname, query) {
         (o.customerName || '').toLowerCase().includes(q) ||
         o.items.some(i => i.name.toLowerCase().includes(q)));
     }
-    return send(res, 200, { orders: list.slice(0, 600) });
+    const shown = list.slice(0, 600);
+    return send(res, 200, {
+      orders: shown,
+      // totals cover everything that matched, not just the page we send back
+      summary: summarise(list),
+      truncated: list.length > shown.length,
+      oldest: db.orders.length ? todayKey(new Date(Math.min(...db.orders.map(o => o.placedAt)))) : null,
+      retentionMonths: db.settings.retentionMonths
+    });
   }
 
   const orderMatch = pathname.match(/^\/api\/orders\/([a-f0-9]+)$/);
@@ -672,6 +764,7 @@ async function api(req, res, pathname, query) {
     if (b.taxLabel !== undefined) s.taxLabel = String(b.taxLabel).slice(0, 12);
     if (b.serviceChargePercent !== undefined) s.serviceChargePercent = num(b.serviceChargePercent, 0, 30, 0);
     if (b.tableCount !== undefined) s.tableCount = num(b.tableCount, 1, 200, 16);
+    if (b.retentionMonths !== undefined) s.retentionMonths = num(b.retentionMonths, 0, 60, 6);
     if (b.acceptingOrders !== undefined) s.acceptingOrders = !!b.acceptingOrders;
     if (b.closedMessage !== undefined) s.closedMessage = String(b.closedMessage).slice(0, 160);
     saveDb(true);
@@ -681,8 +774,13 @@ async function api(req, res, pathname, query) {
 
   if (pathname === '/api/admin/export' && method === 'GET') {
     if (!requireAdmin()) return;
+    // ?date=YYYY-MM-DD for one day, ?month=YYYY-MM for one month, neither for the lot
+    let scope = db.orders, tag = 'all';
+    if (query.date) { const [f, t] = dayWindow(query.date); scope = scope.filter(o => o.placedAt >= f && o.placedAt < t); tag = query.date; }
+    else if (query.month) { const [f, t] = monthWindow(query.month); scope = scope.filter(o => o.placedAt >= f && o.placedAt < t); tag = query.month; }
+
     const rows = [['Order', 'Date', 'Time', 'Table', 'Guest', 'Items', 'Subtotal', 'Service', 'Tax', 'Total', 'Status', 'Paid', 'Mode']];
-    for (const o of db.orders) {
+    for (const o of scope) {
       const d = new Date(o.placedAt);
       rows.push([
         o.num, todayKey(d), d.toLocaleTimeString('en-IN'), o.table, o.customerName || '',
@@ -693,7 +791,7 @@ async function api(req, res, pathname, query) {
     const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
     res.writeHead(200, {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="tangerrine-orders-${todayKey()}.csv"`
+      'Content-Disposition': `attachment; filename="tangerrine-orders-${tag}.csv"`
     });
     return res.end('\uFEFF' + csv);
   }
